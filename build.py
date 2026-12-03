@@ -246,7 +246,7 @@ def header(current):
       <label for="menu-toggle" class="menu-button"><span></span><span></span><span></span></label>
       <ul>{links}</ul>
     </nav>
-    <a class="btn btn-small header-cta" href="https://wa.me/{wa}" rel="noopener">Habla con Jose</a>
+    <a class="header-cta" href="https://wa.me/{wa}" rel="noopener">Hablemos ↗</a>
   </div>
 </header>'''
 
