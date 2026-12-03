@@ -6,8 +6,9 @@
     "name": "Jose Cano",
     "alternate_name": "José Cano",
     "job_title": "Entrenador personal",
-    "description": "Entrenador personal en el Barrio de Salamanca (Madrid), Campeón del Mundo y Míster Universo de culturismo en 2003 y autor del libro «Esos malditos 5 kilos».",
+    "description": "Entrenador personal en el Barrio de Salamanca (Madrid), conocido como «el entrenador de los famosos». Campeón del Mundo y Míster Universo de culturismo en 2003, mejor entrenador personal nacional en 2018 y 2019, Máster en Entrenamiento Personal, Biomecánica y Nutrición y autor del libro «Esos malditos 5 kilos».",
     "awards": [
+      "Mejor entrenador personal nacional (2018 y 2019)",
       "Campeón del Mundo de culturismo y Míster Universo (2003)",
       "Campeón de Europa Máster de culturismo (2021)",
       "Mr. Olympia Máster, Portugal (2021)",
@@ -17,7 +18,11 @@
       "Campeón de España de culturismo (1993, 1995, 1996, 2003 y 2020 Máster)",
       "Campeón de España de halterofilia (1981)",
       "Medalla de Oro de la Asociación Española de Profesionales de la Imagen (AEPI), 2017"
-    ]
+    ],
+    "credentials": [
+      "Máster en Entrenamiento Personal, Biomecánica y Nutrición (Universidad de Florida)"
+    ],
+    "nickname": "El entrenador de los famosos"
   },
   "business": {
     "name": "FITROOM by Jose Cano",
@@ -32,7 +37,11 @@
     "whatsapp": "34666517224",
     "email": "",
     "maps_url": "https://www.google.com/maps/search/?api=1&query=FITROOM+by+Jose+Cano+Calle+de+Lagasca+5+28001+Madrid",
-    "services": ["Entrenamiento personal", "Presoterapia", "Nutrición"]
+    "services": [
+      "Entrenamiento personal",
+      "Presoterapia",
+      "Nutrición"
+    ]
   },
   "social": {
     "instagram_jose": "https://www.instagram.com/josecano_trainer/",

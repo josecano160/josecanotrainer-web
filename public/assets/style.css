@@ -217,3 +217,41 @@ address { font-style: normal; }
 .book-cover { aspect-ratio: 2 / 3; max-width: 320px; }
 .mt-0 { margin-top: 0; }
 .mb-2 { margin-bottom: 2rem; }
+
+/* ------------------------------------------------ capa "lujo" */
+.hero-luxe { padding-top: clamp(3.5rem, 7vw, 6.5rem); }
+.hero-figure { margin: 0; position: relative; }
+.hero-figure .photo-ph { aspect-ratio: 4 / 5; box-shadow: 0 40px 90px rgba(0,0,0,.55); }
+.hero-figure::before { content: ""; position: absolute; inset: -14px 14px 14px -14px; border: 1px solid var(--copper-line); border-radius: calc(var(--radius) + 6px); pointer-events: none; }
+.hero-figure figcaption { position: absolute; left: 1.25rem; bottom: 1.25rem; display: grid; gap: .1rem; padding: .85rem 1.1rem; border-radius: var(--radius-sm); background: rgba(15,13,12,.62); border: 1px solid var(--line); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); font-size: .82rem; }
+.hero-figure figcaption span { color: var(--body); }
+
+.creds { border-block: 1px solid var(--line); background: rgba(255,255,255,.02); }
+.creds-row { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1rem 1.5rem; padding: 1.5rem 0; font-size: .85rem; line-height: 1.45; color: var(--body); }
+.creds-row span + span { border-left: 1px solid var(--line); padding-left: 1.5rem; }
+.creds-row strong { display: block; }
+.creds-row span { position: relative; }
+.creds-row strong { color: var(--copper); }
+@media (max-width: 960px) { .creds-row { grid-template-columns: repeat(2, minmax(0, 1fr)); } .creds-row span + span { border-left: 0; padding-left: 0; } }
+
+.section-head { max-width: 46rem; margin-bottom: 2.5rem; }
+.section-dark { background: linear-gradient(180deg, rgba(255,255,255,.025), rgba(255,255,255,0)); border-block: 1px solid var(--line); }
+
+.pillars article { border-top: 1px solid var(--copper-line); padding-top: 1.4rem; }
+.pillars h3 { font-size: 1.15rem; }
+.pillars p { font-size: .97rem; margin: 0; }
+
+.steps { list-style: none; counter-reset: s; padding: 0; margin: 1.5rem 0 2rem; display: grid; gap: 1rem; }
+.steps li { counter-increment: s; position: relative; padding-left: 3rem; }
+.steps li::before { content: counter(s); position: absolute; left: 0; top: -.1rem; width: 2rem; height: 2rem; border-radius: 50%; border: 1px solid var(--copper-line); color: var(--copper); display: grid; place-items: center; font-size: .85rem; font-weight: 700; }
+
+.pull { margin: 0 auto; max-width: 54rem; text-align: center; }
+.pull p { font-size: clamp(1.7rem, 3.6vw, 2.75rem); line-height: 1.2; letter-spacing: -0.045em; font-weight: 700; color: var(--text); margin-bottom: 1rem; text-wrap: balance; }
+.pull cite { font-style: normal; color: var(--copper); font-size: .9rem; }
+.pull::before { content: ""; display: block; width: 64px; height: 1px; margin: 0 auto 2rem; background: var(--copper); }
+
+.card-link { text-decoration: none; color: var(--body); transition: border-color .2s ease, transform .2s ease, background .2s ease; display: block; }
+.card-link:hover { color: var(--body); border-color: var(--copper-line); background: var(--surface-2); transform: translateY(-2px); }
+.card-link .more { display: inline-block; margin-top: .9rem; }
+
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; } }
