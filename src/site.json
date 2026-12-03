@@ -1,0 +1,53 @@
+{
+  "url": "https://josecanotrainer.com",
+  "lang": "es-ES",
+  "site_name": "Jose Cano · FITROOM",
+  "person": {
+    "name": "Jose Cano",
+    "alternate_name": "José Cano",
+    "job_title": "Entrenador personal",
+    "description": "Entrenador personal en el Barrio de Salamanca (Madrid), Campeón del Mundo y Míster Universo de culturismo en 2003 y autor del libro «Esos malditos 5 kilos».",
+    "awards": [
+      "Campeón del Mundo de culturismo y Míster Universo (2003)",
+      "Campeón de Europa Máster de culturismo (2021)",
+      "Mr. Olympia Máster, Portugal (2021)",
+      "Subcampeón del Mundo de culturismo (2006 y 2009)",
+      "Subcampeón de Europa de culturismo (1999)",
+      "Campeón del Mediterráneo de culturismo (1999)",
+      "Campeón de España de culturismo (1993, 1995, 1996, 2003 y 2020 Máster)",
+      "Campeón de España de halterofilia (1981)",
+      "Medalla de Oro de la Asociación Española de Profesionales de la Imagen (AEPI), 2017"
+    ]
+  },
+  "business": {
+    "name": "FITROOM by Jose Cano",
+    "street": "Calle de Lagasca, 5, 1.º dcha.",
+    "postal_code": "28001",
+    "locality": "Madrid",
+    "region": "Madrid",
+    "country": "ES",
+    "neighbourhood": "Barrio de Salamanca",
+    "phone": "+34666517224",
+    "phone_display": "666 51 72 24",
+    "whatsapp": "34666517224",
+    "email": "",
+    "maps_url": "https://www.google.com/maps/search/?api=1&query=FITROOM+by+Jose+Cano+Calle+de+Lagasca+5+28001+Madrid",
+    "services": ["Entrenamiento personal", "Presoterapia", "Nutrición"]
+  },
+  "social": {
+    "instagram_jose": "https://www.instagram.com/josecano_trainer/",
+    "instagram_fitroom": "https://www.instagram.com/fitroombyjosecano/"
+  },
+  "same_as_person": [
+    "https://www.instagram.com/josecano_trainer/",
+    "https://www.planetadelibros.com/autor/jose-cano/000047349"
+  ],
+  "book": {
+    "name": "Esos malditos 5 kilos",
+    "subtitle": "El método Jose Cano para mantenerte en forma",
+    "publisher": "Ediciones Martínez Roca (Grupo Planeta)",
+    "date": "2017-05-23",
+    "isbn": "9788427043503",
+    "pages": 260
+  }
+}

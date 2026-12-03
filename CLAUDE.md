@@ -1,0 +1,27 @@
+# josecanotrainer.com — instrucciones para Claude y otros agentes
+
+Web oficial de **Jose Cano**, entrenador personal, y de su estudio **FITROOM by Jose Cano** (Madrid).
+El propietario es Jose Cano (cuenta de GitHub `josecano160`). Escríbele siempre en español, con lenguaje sencillo: no es programador.
+
+## Cómo está hecha
+- Web estática generada por `build.py` (Python 3, sin dependencias).
+- `src/pages/*.html`: una página por archivo. Cabecera entre `---` (title, description, path, breadcrumb, priority, schema_type, about, schema, noindex) y después el HTML del contenido.
+- `src/site.json`: datos oficiales (nombre, dirección, teléfono, redes, premios, libro). Cambiarlos aquí y no repetidos a mano.
+- `src/static/`: CSS, logos, iconos, `llms.txt`. Se copia tal cual a `public/`.
+- `public/`: resultado que publica Cloudflare (ver `wrangler.jsonc`). **Se sube al repositorio**: ejecuta siempre `python3 build.py` antes de hacer commit.
+- `python3 build.py --preview` crea `preview/` con enlaces relativos para verla sin servidor (no se sube).
+- Datos estructurados (JSON-LD), sitemap.xml y robots.txt los genera `build.py`. Las preguntas en `<details class="faq-item">` se convierten solas en FAQPage.
+
+## Reglas de contenido (importante)
+1. **No inventes datos.** Títulos, fechas, precios, horarios, clientes y titulaciones solo si están en `src/site.json`, en esta guía o si Jose los confirma. Lo que falte se marca con `<span class="pending">…</span>` (se ve en amarillo) y se le pregunta.
+2. **Datos oficiales (NAP), siempre idénticos:** FITROOM by Jose Cano · Calle de Lagasca, 5, 1.º dcha., 28001 Madrid · 666 51 72 24 · WhatsApp 34666517224.
+3. **Palmarés oficial** (confirmado por Jose, federaciones IFBB y WABBA): Campeón del Mundo y Míster Universo 2003; Campeón de Europa Máster 2021; Mr. Olympia Máster (Portugal) 2021; Subcampeón del Mundo 2006 (Esparta) y 2009 (Praga); finalista mundial 1993 Seúl, 1994 Kuala Lumpur, 1995 Shanghái, 1996 Ammán; Subcampeón de Europa 1999 (Madrid); Campeón del Mediterráneo 1999 (El Cairo); Campeón de España 1993, 1995, 1996, 2003 y 2020 (Máster); 4 veces subcampeón de España; Campeón de España de halterofilia 1981; Opens Villa de Madrid, Fit Fort, Canarias, Eusebio Esteban; Campeón de Andalucía 1993; Campeón de Sevilla 1991 y 1993. Medalla de Oro AEPI 2017.
+4. **Nada de superlativos sin prueba** («el mejor entrenador de España»). No nombres a clientes famosos sin permiso de Jose.
+5. **Salud:** sin promesas médicas. Presoterapia y nutrición llevan su aviso de consultar al médico.
+6. **Webs que NO son oficiales:** josecano.fitness (antigua agencia), josecanopersonaltrainer.com, X @josecanoentrena. No enlazarlas. josecanofitnesscoach.com es una landing de campañas de Instagram.
+7. Tuteo, tono cercano y profesional. Español de España.
+
+## Flujo de trabajo
+- Trabaja en una rama nueva, ejecuta `python3 build.py`, haz commit de `src/` y `public/` y abre un pull request. Jose lo aprueba; al fusionarlo en `main`, Cloudflare publica la web.
+- Revisa que no queden enlaces rotos y que cada página tenga title y description únicos.
+- Las fotos van en `src/static/img/` (WebP o JPG optimizado, con `width`, `height` y `alt` descriptivo). Sustituyen a los bloques `<div class="photo-ph">`.

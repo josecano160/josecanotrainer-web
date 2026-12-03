@@ -1,0 +1,11 @@
+{
+  // Web estática de josecanotrainer.com, servida por Cloudflare Workers.
+  // Cloudflare publica el contenido de la carpeta public/ tal cual.
+  "name": "josecanotrainer-web",
+  "compatibility_date": "2026-12-03",
+  "assets": {
+    "directory": "./public",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  }
+}
