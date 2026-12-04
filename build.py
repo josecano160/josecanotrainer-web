@@ -440,17 +440,21 @@ def google_reviews():
     g = SITE.get("google_reviews")
     if not g:
         return ""
-    items = "".join(
-        f'<figure class="g-review" data-reveal><div class="g-stars" aria-label="5 estrellas">★★★★★</div>'
-        f'<blockquote>{html.escape(r["text"])}</blockquote><figcaption>{html.escape(r["name"])} <span>Reseña en Google</span></figcaption></figure>'
-        for r in g["items"])
+    def card(r, dup=False):
+        hidden = ' aria-hidden="true"' if dup else ""
+        return (f'<figure class="g-review"{hidden}><div class="g-stars" aria-label="5 estrellas">★★★★★</div>'
+                f'<blockquote>{html.escape(r["text"])}</blockquote><figcaption>{html.escape(r["name"])} <span>Reseña en Google</span></figcaption></figure>')
+    items = "".join(card(r) for r in g["items"]) + "".join(card(r, True) for r in g["items"])
     return f'''<section class="section g-reviews">
   <div class="wrap">
     <div class="section-intro" data-reveal>
       <div><p class="eyebrow">Reseñas en Google</p><h2>{g["rating"]} <span class="accent">de 5.</span></h2></div>
       <p class="g-links"><a class="pill" href="{g["url"]}" rel="noopener">Ver todas en Google ↗</a> <a class="text-link" href="{g["write_url"]}" rel="noopener">Deja tu reseña ↗</a></p>
     </div>
-    <div class="g-grid">{items}</div>
+    <div class="celeb-carousel g-carousel" data-carousel>
+      <div class="celeb-viewport" tabindex="0" aria-label="Reseñas de clientes en Google. Pasa el ratón para pararlas y arrastra para moverlas."><div class="celeb-track">{items}</div></div>
+      <button class="celeb-nav prev" type="button" aria-label="Reseñas anteriores">←</button><button class="celeb-nav next" type="button" aria-label="Reseñas siguientes">→</button>
+    </div>
   </div>
 </section>'''
 

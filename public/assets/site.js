@@ -307,7 +307,7 @@
     vp.addEventListener("pointermove", e => { if (!drag) return; vp.scrollLeft = drag.s - (e.clientX - drag.x); wrap(); });
     const end = () => { if (!drag) return; drag = null; vp.classList.remove("dragging"); pos = vp.scrollLeft; };
     vp.addEventListener("pointerup", end); vp.addEventListener("pointercancel", end);
-    const step = dir => { const w = ($(".celeb", track)?.offsetWidth || 300) + 19; vp.scrollBy({ left: dir * w, behavior: "smooth" }); setTimeout(() => { wrap(); }, 500); };
+    const step = dir => { const w = (track.firstElementChild?.offsetWidth || 300) + 19; vp.scrollBy({ left: dir * w, behavior: "smooth" }); setTimeout(() => { wrap(); }, 500); };
     $(".prev", car)?.addEventListener("click", () => step(-1));
     $(".next", car)?.addEventListener("click", () => step(1));
     vp.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
