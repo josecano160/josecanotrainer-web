@@ -639,6 +639,35 @@ def add_image_sizes(markup: str) -> str:
         if not size:
             return tag
         return tag[:-1].rstrip("/").rstrip() + f' width="{size[0]}" height="{size[1]}">'
+    return add_srcset(re.sub(r"<img\b[^>]*>", fix, markup))
+
+
+def add_srcset(markup: str) -> str:
+    """Versiones ligeras de cada foto (img/fotos/m/NOMBRE-640.webp y -1000.webp) para móviles."""
+    def fix(m):
+        tag = m.group(0)
+        if PREVIEW:  # la vista previa local usa rutas relativas: solo la foto original
+            ds = re.search(r' data-sizes="[^"]+"', tag)
+            return tag.replace(ds.group(0), "") if ds else tag
+        if "srcset=" in tag:
+            return tag
+        src = re.search(r'src="(/img/fotos/)([^"/]+)\.webp"', tag)
+        if not src:
+            return tag
+        base, name = src.group(1), src.group(2)
+        full = image_size(SRC / "static" / "img" / "fotos" / f"{name}.webp")
+        if not full:
+            return tag
+        parts = [f"{base}m/{name}-{w}.webp {w}w" for w in (640, 820, 1000)
+                 if (SRC / "static" / "img" / "fotos" / "m" / f"{name}-{w}.webp").exists()]
+        if not parts:
+            return tag
+        parts.append(f"{base}{name}.webp {full[0]}w")
+        ds = re.search(r' data-sizes="([^"]+)"', tag)
+        sizes = ds.group(1) if ds else "(max-width: 760px) 100vw, 50vw"
+        if ds:
+            tag = tag.replace(ds.group(0), "")
+        return tag[:-1].rstrip("/").rstrip() + f' srcset="{", ".join(parts)}" sizes="{sizes}">'
     return re.sub(r"<img\b[^>]*>", fix, markup)
 
 def main():
