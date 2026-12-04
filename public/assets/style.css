@@ -764,3 +764,67 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .plane-photo--color img { filter: none; object-position: 85% 62%; }
 .plane-photo--color::after { background: linear-gradient(90deg, transparent 82%, #f2ece3); }
 @media (max-width: 760px), (max-height: 500px) { .plane-photo--color::after { background: linear-gradient(180deg, transparent 80%, #f2ece3); } }
+
+
+/* ================================================ móvil en vertical
+   El recorrido funciona también en el móvil: las tarjetas suben desde abajo
+   y cada una se recoloca para que no se recorte ni la foto ni el texto.
+   El botón «Hablemos» está siempre visible en la cabecera. */
+@media (max-width: 1020px) {
+  .header-cta { display: inline-flex; align-items: center; gap: .35rem; order: 2; margin-left: auto; padding: 9px 16px; border: 1px solid #ecaa72aa; border-radius: 999px; background: linear-gradient(120deg, #f2c0a0bd, #daa07a65); box-shadow: 0 6px 18px #92552e1f; font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; }
+  .main-nav { order: 3; }
+}
+@media (max-width: 760px) {
+  :root { --header: 70px; }
+  .header-inner { width: calc(100% - 1.6rem); gap: .6rem; }
+  .brand img { width: 42px; height: 42px; }
+  .brand-place { font-size: 8px; }
+  .menu-button { width: 44px; height: 44px; }
+  .scene { height: 100vh; height: 100svh; }
+
+  .journey.is-3d .scene-location, .journey.is-3d .scene-foot { display: none; }
+  .journey.is-3d .scene-dock { bottom: 14px; }
+  .journey.is-3d .chapter-tabs button:not([aria-pressed="true"]) { display: none; }
+  .journey.is-3d .chapter-tabs button { min-width: 150px; padding: 10px 14px; }
+
+  .journey.is-3d .plane h2 { font-size: clamp(26px, 7.6vw, 32px); margin-bottom: .3em; }
+  .journey.is-3d .plane p { font-size: 15px; margin-bottom: .55em; }
+  .journey.is-3d .plane .eyebrow { font-size: 11px; margin-bottom: 8px; }
+  .journey.is-3d .plane-sub { font-size: clamp(18px, 5vw, 21px) !important; }
+  .journey.is-3d .plane .pill { min-height: 44px; padding: 10px 18px; margin-top: .4rem; }
+  .journey.is-3d .milestones, .journey.is-3d .plane .quiet, .journey.is-3d .plane-detail, .journey.is-3d .hero-caption { display: none; }
+
+  /* inicio: texto arriba, Jose abajo a la derecha, visita 360° abajo a la izquierda */
+  .journey.is-3d .hero-plane { display: block; }
+  .journey.is-3d .hero-veil { background: linear-gradient(180deg, rgba(245, 240, 232, .96) 0%, rgba(245, 240, 232, .9) 42%, rgba(245, 240, 232, .45) 78%); }
+  .journey.is-3d .hero-copy { position: absolute; inset: 0; transform: none; width: auto; padding: calc(22px + var(--lift, 0px)) 20px 0; }
+  .journey.is-3d .hero-person { position: absolute; left: auto; right: -3%; bottom: 0; height: 52%; max-width: 74%; margin: 0; }
+  .journey.is-3d .hero-service { font-size: 13px; }
+  .journey.is-3d .hero-place { font-size: clamp(18px, 5.2vw, 21px); margin-bottom: .3rem; }
+  .journey.is-3d .hero-slogan { font-size: clamp(40px, 12vw, 50px); margin-top: 4px; }
+  .journey.is-3d .hero-lead { font-size: 16px !important; max-width: 20em; }
+  .journey.is-3d .hero-copy .actions { margin-top: 14px; gap: .7rem 1.1rem; }
+  .journey.is-3d .tour-peek { position: absolute; left: 16px; bottom: 16px; width: 44%; max-width: 170px; margin: 0; }
+  .journey.is-3d .tour-peek span { font-size: 12px; padding: .45rem .6rem; gap: .45rem; }
+  .journey.is-3d .tour-peek b { font-size: 14px; }
+
+  /* trayectoria: foto arriba y texto debajo */
+  .journey.is-3d .history-plane { grid-template-columns: 1fr; grid-template-rows: 40% 1fr; }
+  .journey.is-3d .plane-photo { min-height: 0 !important; aspect-ratio: auto; }
+  .journey.is-3d .history-plane .plane-copy { justify-content: flex-start; padding: 16px 20px 18px; }
+
+  /* estudio y entrenamiento: foto a toda la tarjeta y texto sobre la parte baja */
+  .journey.is-3d .studio-plane, .journey.is-3d .training-plane { display: block; }
+  .journey.is-3d .studio-plane .plane-copy, .journey.is-3d .training-plane .plane-copy { position: absolute; top: auto; left: 0; right: 0; bottom: 0; width: auto; padding: 22px 20px 22px; justify-content: flex-end; }
+  .journey.is-3d .plane-shade { background: linear-gradient(0deg, rgba(245, 240, 232, .98) 0%, rgba(245, 240, 232, .92) 40%, rgba(245, 240, 232, .2) 68%, transparent 80%); }
+  .journey.is-3d .studio-plane .full-image { object-position: 40% 50%; }
+  .journey.is-3d .training-plane .full-image { object-position: 72% 30%; }
+
+  /* más de Jose: texto arriba, libro y COPE debajo */
+  .journey.is-3d .media-plane { grid-template-columns: 1fr; grid-template-rows: auto 1fr; align-items: stretch; }
+  .journey.is-3d .media-plane .plane-copy { padding: 22px 20px 0; }
+  .journey.is-3d .media-plane .actions { margin-top: .6rem; }
+  .journey.is-3d .media-objects { height: auto; min-height: 0; }
+  .journey.is-3d .book-object { left: 8%; top: 8%; width: auto; height: 74%; max-width: 62%; }
+  .journey.is-3d .media-sound { right: 5%; bottom: 7%; width: 58%; padding: .7rem .9rem; }
+}
