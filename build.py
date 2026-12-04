@@ -111,13 +111,11 @@ SVC = {
         ("domicilio", "/entrenador-personal-a-domicilio/", "A domicilio"),
         ("online", "/entrenamiento-personal-online/", "Online"),
         ("express", None, "Express"),
-        ("fit", None, "Fit"),
         ("electro", None, "Electrofitness"),
         ("nutricion", "/nutricion/", "Nutrición"),
         ("bioimpedancia", "/bioimpedancia/", "Bioimpedancia"),
         ("presoterapia", "/presoterapia/", "Presoterapia")],
         mini={"express": ("Entrenamiento Express", "Para agendas muy apretadas: sesiones pensadas para aprovechar al máximo el tiempo del que dispones. Habla con Jose sobre ese tiempo y el objetivo que quieres trabajar."),
-              "fit": ("Entrenamiento Fit", "Un programa para ponerte en forma y mantenerte. Consulta con Jose su contenido y cómo encaja con tu entrenamiento."),
               "electro": ("Electrofitness", "Entrenamiento con electroestimulación (EMS), siempre guiado por Jose. Consulta con él si esta modalidad es adecuada para ti.")}),
     "en": dict(label="Services", home="/en/personal-training/", cta="Ask Jose ↗", kicker="Training option",
                note="Ask Jose about the format and availability.", items=[
@@ -125,13 +123,11 @@ SVC = {
         ("domicilio", "/en/personal-trainer-at-home/", "At home"),
         ("online", "/en/online-personal-training/", "Online"),
         ("express", None, "Express"),
-        ("fit", None, "Fit"),
         ("electro", None, "Electrofitness"),
         ("nutricion", "/en/nutrition/", "Nutrition"),
         ("bioimpedancia", "/en/body-composition-analysis/", "Body composition"),
         ("presoterapia", "/en/pressotherapy/", "Pressotherapy")],
         mini={"express": ("Express Training", "For very tight schedules: sessions designed to make the most of the time you have. Talk to Jose about that time and the goal you want to work on."),
-              "fit": ("Fit Training", "A programme to get in shape and stay there. Ask Jose what it involves and how it fits with your training."),
               "electro": ("Electrofitness", "Training with electrical muscle stimulation (EMS), always guided by Jose. Ask him whether this option is right for you.")}),
 }
 

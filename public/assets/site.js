@@ -143,13 +143,11 @@
     domicilio: ["Training at home", "Train at home with the same one-to-one coaching as in the studio. Talk to Jose about your space, your schedule and where you live."],
     online: ["Online training", "Live video sessions for when you travel or prefer to train remotely. Tell Jose your goals and you’ll plan the follow-up together."],
     express: ["Express Training", "For very tight schedules. Talk to Jose about the time you have and the goal you want to work on."],
-    fit: ["Fit Training", "Ask Jose what the programme involves and how it fits with your training."],
     electro: ["Electrofitness", "Training with electrical muscle stimulation (EMS). Ask Jose whether this format is right for you."],
   } : {
     domicilio: ["Entrenamiento a domicilio", "Entrena en casa con el mismo acompañamiento personal que en el estudio. Habla con Jose sobre tu espacio, tus horarios y la zona en la que vives."],
     online: ["Entrenamiento online", "Sesiones por videoconferencia para cuando viajas o prefieres entrenar a distancia. Cuéntale a Jose tus objetivos y organizaréis juntos el seguimiento."],
     express: ["Entrenamiento Express", "Para agendas muy apretadas. Habla con Jose sobre el tiempo del que dispones y el objetivo que quieres trabajar."],
-    fit: ["Entrenamiento Fit", "Consulta con Jose el contenido del programa y cómo encaja con tu entrenamiento."],
     electro: ["Electrofitness", "Entrenamiento con electroestimulación (EMS). Consulta con Jose si esta modalidad es adecuada para ti."],
   };
   const WA = "https://wa.me/34666517224";
