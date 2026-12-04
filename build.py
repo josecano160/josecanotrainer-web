@@ -141,7 +141,7 @@ def base_graph():
         "name": b["name"],
         "url": BASE + "/",
         "logo": BASE + "/img/logo/fitroom-insignia-circulo.png",
-        "image": [BASE + "/img/og-default.png", BASE + "/img/fotos/jose-entrenando-clienta.webp", BASE + "/img/fotos/estudio-clienta.webp"],
+        "image": [BASE + "/img/og-default.png", BASE + "/img/fotos/estudio-fitroom-panoramica.webp", BASE + "/img/fotos/estudio-fitroom-pesas.webp"],
         "telephone": b["phone"],
         "address": {
             "@type": "PostalAddress",
