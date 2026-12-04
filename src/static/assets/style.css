@@ -898,3 +898,10 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .celeb-nav { position: absolute; top: calc(50% - 32px); width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(146, 85, 46, .25); background: rgba(255, 253, 249, .9); color: #92552e; font-size: 18px; cursor: pointer; box-shadow: 0 8px 20px rgba(66, 48, 28, .12); backdrop-filter: blur(8px); }
 .celeb-nav.prev { left: -8px; } .celeb-nav.next { right: -8px; }
 @media (max-width: 700px) { .celeb-nav { display: none; } }
+
+/* empresas (discreción) bajo el carrusel de famosos */
+.exec-block { max-width: 46rem; margin-top: 3.2rem; }
+.exec-block h3 { font-size: clamp(26px, 3vw, 38px); font-weight: 700; letter-spacing: -.05em; line-height: 1.1; margin: .4rem 0 .9rem; }
+.exec-block p:last-child { color: #4c5550; line-height: 1.65; }
+.marquee--companies { margin-top: 2.4rem; }
+.marquee--companies .marquee-track { animation-duration: 55s; }
