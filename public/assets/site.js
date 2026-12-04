@@ -138,6 +138,69 @@
   // enlaces internos tomados del menú o del pie (así funcionan también en la vista previa)
   const link = slug => { const a = $(`a[href*="${slug}"]`); return a ? a.getAttribute("href") : `/${slug}/`; };
   const tour = document.body.dataset.tour || "";
+  const panoSrc = () => { const i = $('img[src*="estudio-fitroom-panoramica"]'); return i ? i.getAttribute("src").replace("estudio-fitroom-panoramica", "fitroom-360") : "/img/fotos/fitroom-360.webp"; };
+
+  /* visor 360° propio (WebGL): la foto esférica del estudio, sin depender de Google */
+  function mountPano(box, src) {
+    const canvas = $("canvas", box);
+    const gl = canvas.getContext("webgl", { antialias: true });
+    const img = new Image();
+    let yaw = -0.63, pitch = -0.08, fov = 1.45, auto = true, raf = 0, ready = false;
+    if (!gl) { box.classList.add("pano-flat"); box.innerHTML = `<div class="pano-scroll"><img src="${src}" alt="Vista panorámica de FITROOM"></div>`; return; }
+    const vs = "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
+    const fs = "precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tf,asp;" +
+      "void main(){vec3 d=normalize(vec3(v.x*tf*asp,v.y*tf,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);" +
+      "float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);" +
+      "float lon=atan(d.x,d.z),lat=asin(clamp(d.y,-1.,1.));vec2 uv=vec2(fract(lon/6.2831853+.5),.5-lat/3.1415927);gl_FragColor=texture2D(t,uv);}";
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const u = n => gl.getUniformLocation(prog, n);
+    const draw = () => {
+      raf = 0;
+      if (!ready || !box.isConnected) return;
+      const dpr = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(u("yaw"), yaw); gl.uniform1f(u("pitch"), pitch);
+      gl.uniform1f(u("tf"), Math.tan(fov / 2) * 0.6); gl.uniform1f(u("asp"), w / h);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (auto && !reduce.matches) { yaw += 0.0012; req(); }
+    };
+    const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    img.onload = () => {
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      ready = true; box.classList.add("ready"); req();
+    };
+    img.src = src;
+    let drag = null;
+    canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; auto = false; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const k = fov / canvas.clientHeight;
+      yaw = drag.yaw - (e.clientX - drag.x) * k; pitch = Math.max(-1.3, Math.min(1.3, drag.pitch + (e.clientY - drag.y) * k)); req();
+    });
+    const end = () => { drag = null; };
+    canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("wheel", e => { e.preventDefault(); auto = false; fov = Math.max(0.6, Math.min(1.9, fov + e.deltaY * 0.0012)); req(); }, { passive: false });
+    canvas.tabIndex = 0;
+    canvas.addEventListener("keydown", e => {
+      const m = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key];
+      if (m) { e.preventDefault(); auto = false; yaw += m[0]; pitch = Math.max(-1.3, Math.min(1.3, pitch + m[1])); req(); }
+    });
+    addEventListener("resize", req);
+  }
+
   const dialog = $("#detail-dialog");
   if (dialog) {
     const body = $("#dialog-body", dialog), title = $("#dialog-title", dialog), kicker = $("#dialog-kicker", dialog);
@@ -168,7 +231,8 @@
         } else body.innerHTML = `<p><a class="pill" href="${link("palmares")}">Ver el palmarés ↗</a></p>`;
       } else if (name === "tour") {
         open("Entra en FITROOM", "Visita virtual / 360°");
-        body.innerHTML = `<iframe class="tour-frame" title="Recorrido 360° por el interior de FITROOM (Google Maps)" src="https://www.google.com/maps/embed?pb=!4v1733300000000!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJQ2FncnlmekFF!2m2!1d40.4207!2d-3.6862!3f345!4f-5!5f0.78" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe><a class="text-link" href="${esc(tour)}" target="_blank" rel="noopener">Abrir el recorrido en Google Maps ↗</a>`;
+        body.innerHTML = `<div class="pano-viewer"><canvas aria-label="Visita 360° del estudio FITROOM: arrastra para mirar alrededor"></canvas><p class="pano-hint">Arrastra para mirar alrededor · rueda o pellizca para acercar</p></div><a class="text-link" href="${esc(tour)}" target="_blank" rel="noopener">Ver también en Google Maps ↗</a>`;
+        mountPano($(".pano-viewer", body), panoSrc());
       } else if (name === "training") {
         open("El entrenamiento, a tu medida", "FITROOM y otras modalidades");
         body.innerHTML = `<p class="lead">En FITROOM o donde te venga mejor. Hablemos de tu entrenamiento.</p><div class="modal-services"><button type="button" data-go="${link("entrenamiento-personal")}"><span>Entrenamiento personal en FITROOM</span><span>↗</span></button>${Object.entries(SERVICES).map(([k, s]) => `<button type="button" data-service="${k}"><span>${esc(s[0])}</span><span>↗</span></button>`).join("")}</div>`;
