@@ -840,3 +840,14 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .related-desc { font-size: 14px; line-height: 1.5; color: var(--muted, #5b645f); }
 .related-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--copper); }
 .article-body a, .prose a { color: var(--copper); text-decoration: underline; text-underline-offset: 3px; }
+
+/* ================================================ fotos sin recortes
+   Portada de los artículos: la foto se ve entera (nunca se corta la cabeza).
+   Donde una foto tiene que llenar un marco, el encuadre deja siempre visible a Jose. */
+.article-cover { max-height: none; width: fit-content; max-width: 100%; margin-inline: auto; background: transparent; }
+.article-cover img { width: auto; max-width: 100%; height: auto; max-height: 620px; object-fit: contain; display: block; }
+.video-facade img { object-position: 92% 40%; }
+@media (max-width: 760px) {
+  .journey.is-3d .training-plane .full-image { object-position: 96% 30%; }
+  .article-cover img { max-height: 460px; }
+}

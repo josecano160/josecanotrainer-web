@@ -397,6 +397,21 @@ ALT = {
 }
 
 
+# Encuadre de cada foto cuando se recorta (tarjetas del blog): la cara de Jose siempre visible
+FOCUS = {
+    "jose-cano-retrato.webp": "50% 0%",
+    "jose-cano-libro.webp": "50% 22%",
+    "jose-cano-estudio.webp": "92% 40%",
+    "jose-cano-trofeos.webp": "80% 72%",
+    "jose-cano-brazos-cruzados.webp": "50% 0%",
+}
+
+
+def focus_style(name):
+    pos = FOCUS.get(name)
+    return f' style="object-position:{pos}"' if pos else ""
+
+
 def alt_for(name):
     return html.escape(ALT.get(name, "Jose Cano · FITROOM, entrenamiento personal en Madrid"))
 
@@ -435,7 +450,7 @@ def fecha(iso):
 def blog_cards(articles):
     cards = "".join(
         f'''<a class="blog-card" href="/blog/{a["slug"]}/" data-reveal>
-        <img src="/img/fotos/{a["image"]}" alt="{alt_for(a["image"])}" loading="lazy">
+        <img src="/img/fotos/{a["image"]}" alt="{alt_for(a["image"])}" loading="lazy"{focus_style(a["image"])}>
         <div><span class="eyebrow">{html.escape(a["category"])}</span><h3>{html.escape(a["title"])}</h3>
         <p>{html.escape(a["description"])}</p><span class="read">Leer artículo ↗</span></div></a>'''
         for a in articles)
