@@ -885,3 +885,16 @@ dialog.detail .career-signature figure { box-shadow: none; }
 /* famosos */
 .famous-names { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .55rem; }
 .famous-names li { padding: .5rem 1rem; border-radius: 999px; background: #fff; border: 1px solid rgba(146, 85, 46, .25); font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #202725; }
+
+/* carrusel de fotos con famosos: pasa solo hacia la izquierda, se para con el ratón y se puede arrastrar */
+.celeb-carousel { position: relative; margin-top: 2.2rem; }
+.celeb-viewport { overflow-x: auto; overflow-y: hidden; scrollbar-width: none; cursor: grab; -webkit-mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); outline: none; }
+.celeb-viewport::-webkit-scrollbar { display: none; }
+.celeb-viewport.dragging { cursor: grabbing; }
+.celeb-track { display: flex; gap: 1.2rem; width: max-content; padding: .4rem 0 1rem; }
+.celeb { margin: 0; flex: none; user-select: none; }
+.celeb img { height: clamp(260px, 34vw, 400px); width: auto; display: block; border-radius: 18px; box-shadow: 0 12px 30px rgba(66, 48, 28, .12); pointer-events: none; }
+.celeb figcaption { margin-top: .6rem; font-size: 14px; color: #6c7566; max-width: 30ch; }
+.celeb-nav { position: absolute; top: calc(50% - 32px); width: 46px; height: 46px; border-radius: 50%; border: 1px solid rgba(146, 85, 46, .25); background: rgba(255, 253, 249, .9); color: #92552e; font-size: 18px; cursor: pointer; box-shadow: 0 8px 20px rgba(66, 48, 28, .12); backdrop-filter: blur(8px); }
+.celeb-nav.prev { left: -8px; } .celeb-nav.next { right: -8px; }
+@media (max-width: 700px) { .celeb-nav { display: none; } }
