@@ -58,6 +58,52 @@ LEGAL = [
     ("/cookies/", "Cookies"),
 ]
 
+# ---------------------------------------------------------------- inglés
+NAV_EN = [
+    ("/en/jose-cano/", "Jose Cano"),
+    ("/en/#estudio", "FITROOM"),
+    ("/en/personal-training/", "Training"),
+    ("/en/press/", "Press"),
+    ("/en/contact/", "Contact"),
+]
+FOOTER_NAV_EN = [
+    ("/en/jose-cano/", "Jose Cano"),
+    ("/en/achievements/", "Achievements"),
+    ("/en/personal-training/", "Personal training"),
+    ("/en/personal-trainer-at-home/", "At home"),
+    ("/en/online-personal-training/", "Online"),
+    ("/en/nutrition/", "Nutrition"),
+    ("/en/body-composition-analysis/", "Body composition"),
+    ("/en/pressotherapy/", "Pressotherapy"),
+    ("/en/press/", "Press"),
+    ("/en/book/", "Book"),
+    ("/en/contact/", "Contact"),
+]
+LEGAL_EN = [
+    ("/aviso-legal/", "Legal notice (ES)"),
+    ("/privacidad/", "Privacy (ES)"),
+    ("/cookies/", "Cookies (ES)"),
+]
+T = {
+    "es": dict(home="Inicio", nav_label="Principal", menu="Abrir menú", cta="Hablemos ↗", skip="Saltar al contenido",
+               brand_label="FITROOM by Jose Cano, Barrio de Salamanca. Inicio", footer_tag="Estudio privado de entrenamiento personal, nutrición, bioimpedancia y presoterapia.",
+               visit="Visítanos", directions="Cómo llegar ↗", web="La web", follow="Síguenos", related="También te puede interesar", more="Ver más ↗",
+               close="Cerrar", locale="es_ES", rev_eyebrow="Reseñas en Google", rev_of="de 5.", rev_all="Ver todas en Google ↗", rev_write="Deja tu reseña ↗",
+               rev_label="Reseñas de clientes en Google. Pasa el ratón para pararlas y arrastra para moverlas.", rev_prev="Reseñas anteriores", rev_next="Reseñas siguientes",
+               rev_tag="Reseña en Google", stars="5 estrellas", lang_label="Idioma"),
+    "en": dict(home="Home", nav_label="Main", menu="Open menu", cta="Let's talk ↗", skip="Skip to content",
+               brand_label="FITROOM by Jose Cano, Barrio de Salamanca. Home", footer_tag="Private studio for personal training, nutrition, body composition analysis and pressotherapy.",
+               visit="Visit us", directions="Get directions ↗", web="The site", follow="Follow us", related="You may also like", more="Read more ↗",
+               close="Close", locale="en_GB", rev_eyebrow="Google reviews", rev_of="out of 5.", rev_all="See all on Google ↗", rev_write="Leave a review ↗",
+               rev_label="Client reviews on Google (in Spanish). Hover to pause and drag to move them.", rev_prev="Previous reviews", rev_next="Next reviews",
+               rev_tag="Google review · in Spanish", stars="5 stars", lang_label="Language"),
+}
+ALT_LANG = {}   # ruta -> ruta equivalente en el otro idioma
+
+
+def lang_of(page):
+    return page.get("lang", "es")
+
 
 # ---------------------------------------------------------------- páginas
 def parse_page(path: Path) -> dict:
@@ -223,7 +269,7 @@ def page_schema(page):
         "name": page["title"],
         "description": page["description"],
         "isPartOf": {"@id": BASE + "/#web"},
-        "inLanguage": SITE["lang"],
+        "inLanguage": lang_of(page),
         "dateModified": TODAY,
     }
     if page.get("about") == "person":
@@ -232,8 +278,8 @@ def page_schema(page):
     elif page.get("about") == "business":
         webpage["about"] = {"@id": business_id()}
     graph.append(webpage)
-    if page["path"] != "/":
-        crumbs = [("Inicio", BASE + "/")]
+    if page["path"] not in ("/", "/en/"):
+        crumbs = [(T[lang_of(page)]["home"], BASE + ("/en/" if lang_of(page) == "en" else "/"))]
         if page.get("parent"):
             crumbs.append((page["parent"][1], BASE + page["parent"][0]))
         crumbs.append((page.get("breadcrumb", page["title"]), url))
@@ -269,56 +315,69 @@ def page_schema(page):
 
 
 # ---------------------------------------------------------------- plantilla
-def header(current):
+def lang_switch(current, lang):
+    other = ALT_LANG.get(current)
+    es_href = current if lang == "es" else (other or "/")
+    en_href = current if lang == "en" else (other or "/en/")
+    cur = ' aria-current="true"'
+    return (f'<div class="lang-switch" role="group" aria-label="{T[lang]["lang_label"]}">'
+            f'<a href="{es_href}" hreflang="es" lang="es"{cur if lang == "es" else ""}>ES</a>'
+            f'<a href="{en_href}" hreflang="en" lang="en"{cur if lang == "en" else ""}>EN</a></div>')
+
+
+def header(current, lang="es"):
+    t = T[lang]
     cur = ' aria-current="page"'
     links = "".join(
         f'<li><a href="{href}"{cur if href == current else ""}>{label}</a></li>'
-        for href, label in NAV)
+        for href, label in (NAV_EN if lang == "en" else NAV))
     wa = SITE["business"]["whatsapp"]
+    home = "/en/" if lang == "en" else "/"
     return f'''<header class="site-header">
   <div class="header-inner">
-    <a class="brand" href="/" aria-label="FITROOM by Jose Cano, Barrio de Salamanca. Inicio">
+    <a class="brand" href="{home}" aria-label="{t["brand_label"]}">
       <img src="/img/logo/fitroom-insignia-circulo.svg" alt="FITROOM by Jose Cano" width="54" height="54">
       <span class="brand-place">Barrio de Salamanca</span>
     </a>
-    <nav class="main-nav" aria-label="Principal">
-      <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
+    <nav class="main-nav" aria-label="{t["nav_label"]}">
+      <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="{t["menu"]}">
       <label for="menu-toggle" class="menu-button"><span></span><span></span><span></span></label>
       <ul>{links}</ul>
     </nav>
-    <a class="header-cta" href="https://wa.me/{wa}" rel="noopener">Hablemos ↗</a>
+    {lang_switch(current, lang)}
+    <a class="header-cta" href="https://wa.me/{wa}" rel="noopener">{t["cta"]}</a>
   </div>
 </header>'''
 
 
-def footer():
-    b, s = SITE["business"], SITE["social"]
-    nav = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in FOOTER_NAV)
-    legal = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in LEGAL)
+def footer(lang="es"):
+    b, s, t = SITE["business"], SITE["social"], T[lang]
+    nav = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in (FOOTER_NAV_EN if lang == "en" else FOOTER_NAV))
+    legal = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in (LEGAL_EN if lang == "en" else LEGAL))
     year = dt.date.today().year
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
       <img src="/img/logo/fitroom-insignia-circulo.svg" alt="FITROOM by Jose Cano" width="96" height="96">
       <span class="brand-place">Barrio de Salamanca · Madrid</span>
-      <p>Estudio privado de entrenamiento personal, nutrición, bioimpedancia y presoterapia.</p>
+      <p>{t["footer_tag"]}</p>
     </div>
     <div>
-      <h2 class="footer-title">Visítanos</h2>
+      <h2 class="footer-title">{t["visit"]}</h2>
       <address>
         <strong>{b["name"]}</strong><br>
         {b["street"]}<br>
         {b["postal_code"]} {b["locality"]}<br>
         <a href="tel:{b["phone"]}">{b["phone_display"]}</a>
       </address>
-      <p><a href="{b["maps_url"]}" rel="noopener">Cómo llegar ↗</a></p>
+      <p><a href="{b["maps_url"]}" rel="noopener">{t["directions"]}</a></p>
     </div>
     <div>
-      <h2 class="footer-title">La web</h2>
+      <h2 class="footer-title">{t["web"]}</h2>
       <ul class="footer-links">{nav}</ul>
     </div>
     <div>
-      <h2 class="footer-title">Síguenos</h2>
+      <h2 class="footer-title">{t["follow"]}</h2>
       <ul class="footer-links">
         <li><a href="{s["instagram_jose"]}" rel="noopener me">Instagram @josecano_trainer</a></li>
         <li><a href="{s["instagram_fitroom"]}" rel="noopener">Instagram @fitroombyjosecano</a></li>
@@ -338,8 +397,17 @@ def render(page):
     og_img = BASE + page.get("og_image", "/img/og-default.jpg")
     robots = "noindex, follow" if page.get("noindex") == "true" else "index, follow, max-image-preview:large"
     canonical = "" if path == "/404/" else f'<link rel="canonical" href="{url}">'
+    lang = lang_of(page)
+    t = T[lang]
+    other = ALT_LANG.get(path)
+    if other and page.get("noindex") != "true":
+        es_u = BASE + (path if lang == "es" else other)
+        en_u = BASE + (other if lang == "es" else path)
+        canonical += (f'\n<link rel="alternate" hreflang="es" href="{es_u}">'
+                      f'\n<link rel="alternate" hreflang="en" href="{en_u}">'
+                      f'\n<link rel="alternate" hreflang="x-default" href="{es_u}">')
     doc = f'''<!DOCTYPE html>
-<html lang="es">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -348,7 +416,7 @@ def render(page):
 <meta name="robots" content="{robots}">
 {canonical}
 <meta property="og:type" content="website">
-<meta property="og:locale" content="es_ES">
+<meta property="og:locale" content="{t["locale"]}">
 <meta property="og:site_name" content="{html.escape(SITE["site_name"])}">
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
@@ -370,14 +438,14 @@ def render(page):
 </script>
 </head>
 <body class="page-{page["src"].replace(".html", "")}" data-tour="{html.escape(SITE["business"]["tour_360"])}">
-<a class="skip" href="#contenido">Saltar al contenido</a>
-{header(path)}
+<a class="skip" href="#contenido">{t["skip"]}</a>
+{header(path, lang)}
 <main id="contenido">
-{page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"])).replace("{{blog_cards}}", blog_cards(ARTICLES[:3])).replace("{{google_reviews}}", google_reviews())}
+{page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"])).replace("{{blog_cards}}", blog_cards(ARTICLES[:3])).replace("{{google_reviews}}", google_reviews(lang))}
 {related_block(page)}
 </main>
-{footer()}
-<dialog class="detail" id="detail-dialog" aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="Cerrar">✕</button><div class="dialog-inner"><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><div id="dialog-body"></div></div></dialog>
+{footer(lang)}
+<dialog class="detail" id="detail-dialog" aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="{t["close"]}">✕</button><div class="dialog-inner"><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><div id="dialog-body"></div></div></dialog>
 </body>
 </html>
 '''
@@ -434,25 +502,26 @@ def alt_for(name):
 
 
 
-def google_reviews():
+def google_reviews(lang="es"):
     """Bloque con reseñas reales de Google (texto literal, nombre abreviado) y enlaces a la ficha."""
+    t = T[lang]
     g = SITE.get("google_reviews")
     if not g:
         return ""
     def card(r, dup=False):
         hidden = ' aria-hidden="true"' if dup else ""
-        return (f'<figure class="g-review"{hidden}><div class="g-stars" aria-label="5 estrellas">★★★★★</div>'
-                f'<blockquote>{html.escape(r["text"])}</blockquote><figcaption>{html.escape(r["name"])} <span>Reseña en Google</span></figcaption></figure>')
+        return (f'<figure class="g-review"{hidden}><div class="g-stars" aria-label="{t["stars"]}">★★★★★</div>'
+                f'<blockquote lang="es">{html.escape(r["text"])}</blockquote><figcaption>{html.escape(r["name"])} <span>{t["rev_tag"]}</span></figcaption></figure>')
     items = "".join(card(r) for r in g["items"]) + "".join(card(r, True) for r in g["items"])
     return f'''<section class="section g-reviews">
   <div class="wrap">
     <div class="section-intro" data-reveal>
-      <div><p class="eyebrow">Reseñas en Google</p><h2>{g["rating"]} <span class="accent">de 5.</span></h2></div>
-      <p class="g-links"><a class="pill" href="{g["url"]}" rel="noopener">Ver todas en Google ↗</a> <a class="text-link" href="{g["write_url"]}" rel="noopener">Deja tu reseña ↗</a></p>
+      <div><p class="eyebrow">{t["rev_eyebrow"]}</p><h2>{g["rating"] if lang == "es" else g["rating"].replace(",", ".")} <span class="accent">{t["rev_of"]}</span></h2></div>
+      <p class="g-links"><a class="pill" href="{g["url"]}" rel="noopener">{t["rev_all"]}</a> <a class="text-link" href="{g["write_url"]}" rel="noopener">{t["rev_write"]}</a></p>
     </div>
     <div class="celeb-carousel g-carousel" data-carousel>
-      <div class="celeb-viewport" tabindex="0" aria-label="Reseñas de clientes en Google. Pasa el ratón para pararlas y arrastra para moverlas."><div class="celeb-track">{items}</div></div>
-      <button class="celeb-nav prev" type="button" aria-label="Reseñas anteriores">←</button><button class="celeb-nav next" type="button" aria-label="Reseñas siguientes">→</button>
+      <div class="celeb-viewport" tabindex="0" aria-label="{t["rev_label"]}"><div class="celeb-track">{items}</div></div>
+      <button class="celeb-nav prev" type="button" aria-label="{t["rev_prev"]}">←</button><button class="celeb-nav next" type="button" aria-label="{t["rev_next"]}">→</button>
     </div>
   </div>
 </section>'''
@@ -471,7 +540,9 @@ def related_block(page):
                      f'<span class="related-go">Ver más ↗</span></a>')
     if not cards:
         return ""
-    return ('<section class="section-tight related"><div class="wrap"><p class="eyebrow">También te puede interesar</p>'
+    t = T[lang_of(page)]
+    cards = [c.replace("Ver más ↗", t["more"]) for c in cards]
+    return (f'<section class="section-tight related"><div class="wrap"><p class="eyebrow">{t["related"]}</p>'
             f'<div class="related-grid">{"".join(cards)}</div></div></section>')
 
 
@@ -562,11 +633,19 @@ def sitemap(pages):
     for p in pages:
         if p.get("noindex") == "true" or p["path"] == "/404/":
             continue
+        alt = ""
+        other = ALT_LANG.get(p["path"])
+        if other:
+            es, en = (other, p["path"]) if p["path"].startswith("/en/") else (p["path"], other)
+            alt = (f'<xhtml:link rel="alternate" hreflang="es" href="{BASE}{es}"/>'
+                   f'<xhtml:link rel="alternate" hreflang="en" href="{BASE}{en}"/>'
+                   f'<xhtml:link rel="alternate" hreflang="x-default" href="{BASE}{es}"/>')
         rows.append(
-            f"  <url><loc>{BASE}{p['path']}</loc><lastmod>{TODAY}</lastmod>"
+            f"  <url><loc>{BASE}{p['path']}</loc>{alt}<lastmod>{TODAY}</lastmod>"
             f"<priority>{p.get('priority', '0.6')}</priority></url>")
     return ('<?xml version="1.0" encoding="UTF-8"?>\n'
-            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+            '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+            'xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
             + "\n".join(rows) + "\n</urlset>\n")
 
 
@@ -675,6 +754,13 @@ def main():
         shutil.rmtree(OUT)
     shutil.copytree(SRC / "static", OUT)
     pages = [parse_page(p) for p in sorted((SRC / "pages").glob("*.html"))] + blog_pages()
+    for p in sorted((SRC / "pages-en").glob("*.html")):
+        pg = parse_page(p)
+        pg["lang"] = "en"
+        pages.append(pg)
+        if pg.get("alt"):
+            ALT_LANG[pg["path"]] = pg["alt"]
+            ALT_LANG[pg["alt"]] = pg["path"]
     PAGE_INDEX.update({p["path"]: p for p in pages})
     seen = set()
     for page in pages:
