@@ -1000,3 +1000,11 @@ dialog.detail .career-signature figure { box-shadow: none; }
   .svc-tab { font-size: .9rem; padding: .55rem .85rem; }
 }
 @media (prefers-reduced-motion: reduce) { .svc-panel.svc-open { transition: none; } }
+
+/* etiqueta «Fotografía propia del estudio FITROOM» sobre las fotos del estudio */
+.photo-tag { position: absolute; left: 16px; bottom: 16px; z-index: 4; padding: .38rem .75rem; border-radius: 999px; background: rgba(251, 250, 246, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .06em; line-height: 1.2; pointer-events: none; }
+.service-main, .article-cover, .studio-full, figure.photo { position: relative; }
+.studio-full .photo-tag { left: auto; right: 24px; bottom: 24px; }
+.photo-tag--hero { left: auto; right: 24px; bottom: 64px; }
+.studio-plane .photo-tag { left: auto; right: 24px; bottom: 24px; }
+@media (max-width: 760px) { .photo-tag--hero { right: auto; left: 16px; bottom: auto; top: 46%; } .photo-tag { font-size: 10px; } }

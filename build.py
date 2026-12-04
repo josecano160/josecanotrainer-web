@@ -668,7 +668,7 @@ def blog_pages():
 </section>
 <section class="section-tight">
   <div class="wrap">
-    <figure class="article-cover"><img src="/img/fotos/{a["image"]}" alt="{alt_for(a["image"])}"></figure>
+    <figure class="article-cover"><img src="/img/fotos/{a["image"]}" alt="{alt_for(a["image"])}">{'<span class="photo-tag">Fotografía propia del estudio FITROOM</span>' if a["image"].startswith("estudio-fitroom") else ""}</figure>
     <article class="article-body">
       {"".join(parts)}
       {note}
