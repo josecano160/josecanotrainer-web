@@ -865,3 +865,9 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .g-review { break-inside: avoid; margin-bottom: 16px; }
 @media (max-width: 1020px) { .g-grid { column-count: 2; } }
 @media (max-width: 620px) { .g-grid { column-count: 1; } }
+
+/* foto en círculo dentro de cada testimonio */
+.quotes figcaption { display: flex; align-items: center; gap: 12px; margin-top: auto; }
+.quote-avatar { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(146, 85, 46, .35), 0 6px 16px rgba(66, 48, 28, .12); }
+.quotes figcaption .quote-who { display: block; font-size: 14px; font-weight: 700; color: var(--ink); }
+.quotes figcaption .quote-who span { display: block; font-size: 12px; font-weight: 400; color: #6c7566; }
