@@ -759,3 +759,8 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .pano-flat .pano-scroll { overflow-x: auto; height: 100%; }
 .pano-flat img { height: 100%; width: auto; max-width: none; }
 @media (max-width: 760px) { .pano-viewer { aspect-ratio: 4 / 5; } }
+
+/* Trayectoria: foto a color de Jose en el pasillo de trofeos */
+.plane-photo--color img { filter: none; object-position: 85% 62%; }
+.plane-photo--color::after { background: linear-gradient(90deg, transparent 82%, #f2ece3); }
+@media (max-width: 760px), (max-height: 500px) { .plane-photo--color::after { background: linear-gradient(180deg, transparent 80%, #f2ece3); } }
