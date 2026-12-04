@@ -905,3 +905,18 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .exec-block p:last-child { color: #4c5550; line-height: 1.65; }
 .marquee--companies { margin-top: 2.4rem; }
 .marquee--companies .marquee-track { animation-duration: 55s; }
+
+/* esquemas dibujados de nutrición, bioimpedancia y presoterapia */
+.scheme { margin: 0; padding: clamp(1rem, 2.5vw, 1.8rem); border-radius: 26px; background: linear-gradient(160deg, #fbfaf6, #f4efe6); border: 1px solid rgba(146, 85, 46, .16); box-shadow: 0 24px 60px rgba(73, 59, 35, .1); }
+.scheme-svg { width: 100%; height: auto; display: block; }
+.scheme-svg .lb { font-family: var(--sans); font-size: 16px; font-weight: 700; letter-spacing: -.03em; fill: #202725; }
+.scheme-svg .sb { font-family: var(--sans); font-size: 13px; fill: #6c7566; }
+.scheme figcaption { margin-top: .8rem; text-align: center; font-size: 14px; color: #6c7566; }
+.scheme-svg .pulse { animation: pulse-run 1.6s linear infinite; }
+@keyframes pulse-run { to { stroke-dashoffset: -28; } }
+.scheme-svg .ch { fill: #92552e; fill-opacity: .1; stroke: #92552e; stroke-opacity: .35; animation: ch-fill 4s ease-in-out infinite; }
+.scheme-svg .c2 { animation-delay: .6s; } .scheme-svg .c3 { animation-delay: 1.2s; } .scheme-svg .c4 { animation-delay: 1.8s; }
+@keyframes ch-fill { 0%, 100% { fill-opacity: .08; } 15%, 45% { fill-opacity: .55; } 70% { fill-opacity: .08; } }
+.process-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 1.5rem; }
+@media (max-width: 760px) { .process-3 { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .scheme-svg .pulse, .scheme-svg .ch { animation: none; } }
