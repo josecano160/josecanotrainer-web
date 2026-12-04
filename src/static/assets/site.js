@@ -111,6 +111,46 @@
     setMode();
   }
 
+
+  /* ------------------------------------------------ 4. titulares que se descubren palabra a palabra */
+  if (!reduce) {
+    document.querySelectorAll("[data-split]").forEach(el => {
+      const walk = node => {
+        [...node.childNodes].forEach(ch => {
+          if (ch.nodeType === 3) {
+            const frag = document.createDocumentFragment();
+            ch.textContent.split(/(\s+)/).forEach(part => {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+              const w = document.createElement("span"); w.className = "w";
+              const i = document.createElement("span"); i.textContent = part;
+              w.appendChild(i); frag.appendChild(w);
+            });
+            ch.replaceWith(frag);
+          } else if (ch.nodeType === 1 && ch.tagName !== "BR") walk(ch);
+        });
+      };
+      walk(el);
+      el.classList.add("split-reveal");
+      el.querySelectorAll(".w > span").forEach((s, k) => { s.style.transitionDelay = (k * 0.06).toFixed(2) + "s"; });
+      if (!el.hasAttribute("data-reveal")) el.setAttribute("data-reveal", "");
+    });
+  }
+
+  /* ------------------------------------------------ 5. resplandor dorado que sigue al ratón (zonas oscuras) */
+  if (!reduce && window.matchMedia("(pointer: fine)").matches) {
+    const glow = document.createElement("div");
+    glow.className = "cursor-glow";
+    document.body.appendChild(glow);
+    let gx = 0, gy = 0, raf = 0;
+    document.addEventListener("pointermove", e => {
+      gx = e.clientX; gy = e.clientY;
+      const dark = e.target.closest && e.target.closest(".night, .page-hero, .journey, .welcome, .creds, .site-footer, .marquee");
+      glow.classList.toggle("on", !!dark);
+      if (!raf) raf = requestAnimationFrame(() => { glow.style.transform = `translate3d(${gx}px,${gy}px,0)`; raf = 0; });
+    }, { passive: true });
+  }
+
   /* ------------------------------------------------ 2. apariciones */
   const revealables = document.querySelectorAll("[data-reveal]");
   if ("IntersectionObserver" in window && !reduce) {

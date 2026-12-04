@@ -115,7 +115,7 @@ def base_graph():
         "disambiguatingDescription": p.get("nickname", ""),
         "description": p["description"],
         "url": BASE + "/jose-cano/",
-        "image": BASE + "/img/dossier/jose-cano-ilustracion.webp",
+        "image": BASE + "/img/fotos/jose-cano-retrato.webp",
         "award": p["awards"],
         "knowsAbout": ["Entrenamiento personal", "Biomecánica", "Nutrición deportiva", "Culturismo",
                        "Entrenamiento de fuerza", "Pérdida de grasa", "Recomposición corporal"],
@@ -130,7 +130,7 @@ def base_graph():
         "name": b["name"],
         "url": BASE + "/",
         "logo": BASE + "/img/logo/fitroom-insignia-circulo.png",
-        "image": [BASE + "/img/og-default.png", BASE + "/img/dossier/estudio-fitroom.webp"],
+        "image": [BASE + "/img/og-default.png", BASE + "/img/fotos/jose-entrenando-clienta.webp", BASE + "/img/fotos/estudio-clienta.webp"],
         "telephone": b["phone"],
         "address": {
             "@type": "PostalAddress",
@@ -338,7 +338,8 @@ def render(page):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/crimson-400i.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/bodoni-moda.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/jost.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/site.js" defer></script>
 <script>try{{if(sessionStorage.getItem("fr-intro"))document.documentElement.classList.add("no-intro");sessionStorage.setItem("fr-intro","1")}}catch(e){{}}</script>
@@ -350,7 +351,7 @@ def render(page):
 {INTRO if path == "/" else ""}<a class="skip" href="#contenido">Saltar al contenido</a>
 {header(path)}
 <main id="contenido">
-{page["body"].strip()}
+{page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"]))}
 </main>
 {footer()}
 </body>

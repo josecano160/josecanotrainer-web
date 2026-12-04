@@ -23,7 +23,7 @@ El propietario es Jose Cano (cuenta de GitHub `josecano160`). Escríbele siempre
 7. Tuteo, tono cercano y profesional. Español de España.
 
 9. **Servicios y modalidades** (dossier de Jose): entrenamiento personal 1:1 (en el estudio, a domicilio o por videoconferencia; solo o en pareja), asesoramiento nutricional, bioimpedancia y presoterapia. Horarios flexibles, también fines de semana. **Nunca publicar precios.**
-10. **Diseño:** estilo del dossier (negro y oro + marfil con grabados), titulares en Crimson Text con cursivas doradas, texto en Inter, logo circular con «Barrio de Salamanca» debajo. Efectos en `src/static/assets/site.js` (recorrido 3D de la portada, apariciones, contadores); respetan `prefers-reduced-motion`.
+10. **Diseño:** editorial de lujo (negro cálido, marfil y oro). Titulares en Bodoni Moda con cursivas doradas; texto y rótulos en Jost (fuentes propias en `src/static/fonts/`). La fotografía real (`src/static/img/fotos/`) es la protagonista; no volver a los grabados del dossier. Logo circular con «Barrio de Salamanca» debajo. La foto en blanco y negro de Jose es de Rafa Plaza: citar siempre «Fotografía: Rafa Plaza». La visita virtual 360° del estudio está en `site.json` (`business.tour_360`) y se inserta en las páginas con `{{tour_360}}`. Efectos en `src/static/assets/site.js` (recorrido 3D de la portada, apariciones, cortinas en fotos, titulares palabra a palabra, contadores, brillo dorado del cursor); respetan `prefers-reduced-motion`.
 
 ## Flujo de trabajo
 - Trabaja en una rama nueva, ejecuta `python3 build.py`, haz commit de `src/` y `public/` y abre un pull request. Jose lo aprueba; al fusionarlo en `main`, Cloudflare publica la web.
