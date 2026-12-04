@@ -957,3 +957,7 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .lux .lx-orbit { transform-box: view-box; transform-origin: 210px 292px; animation: lx-rot 40s linear infinite; }
 .lux .lx-breathe { transform-box: fill-box; transform-origin: center; animation: lx-breathe 5s ease-in-out infinite; }
 @keyframes lx-breathe { 0%, 100% { transform: scale(.9); opacity: .7; } 50% { transform: scale(1.12); opacity: 1; } }
+
+/* tarjeta de datos en las páginas de barrios */
+.zone-card { padding: clamp(1.6rem, 3vw, 2.4rem); }
+.zone-card .check { margin: .8rem 0 0; }
