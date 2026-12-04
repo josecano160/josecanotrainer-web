@@ -398,6 +398,13 @@ ALT = {
     "jose-cano-trofeos.webp": "Jose Cano sentado en el pasillo de trofeos de FITROOM",
     "jose-cano-competicion.webp": "Fotografía de archivo de Jose Cano en su etapa de competición de culturismo",
     "jose-cano-libro.webp": "Jose Cano con su libro «Esos malditos 5 kilos»",
+    "jose-cano-gimnasio.webp": "Jose Cano, entrenador personal, con sudadera roja en el gimnasio",
+    "jose-cano-culturismo-archivo-sepia.webp": "Jose Cano posando al aire libre en su etapa de culturista",
+    "jose-cano-telemadrid.webp": "Jose Cano, entrenador personal en Madrid, en un plató de Telemadrid",
+    "jose-cano-espalda-culturismo.webp": "Espalda de Jose Cano, Campeón del Mundo de culturismo",
+    "jose-cano-archivo-rueda.webp": "Jose Cano empujando una gran rueda de hierro en una foto de archivo",
+    "jose-cano-lancome-plato.webp": "Jose Cano en el plató de una entrevista para Lancôme",
+    "jose-cano-cope-libro.webp": "Jose Cano en COPE con su libro «Esos malditos 5 kilos»",
 }
 
 
@@ -408,6 +415,13 @@ FOCUS = {
     "jose-cano-estudio.webp": "92% 40%",
     "jose-cano-trofeos.webp": "80% 72%",
     "jose-cano-brazos-cruzados.webp": "50% 0%",
+    "jose-cano-gimnasio.webp": "50% 15%",
+    "jose-cano-culturismo-archivo-sepia.webp": "50% 15%",
+    "jose-cano-telemadrid.webp": "75% 30%",
+    "jose-cano-espalda-culturismo.webp": "55% 30%",
+    "jose-cano-archivo-rueda.webp": "50% 25%",
+    "jose-cano-lancome-plato.webp": "45% 45%",
+    "jose-cano-cope-libro.webp": "50% 25%",
 }
 
 
@@ -433,7 +447,7 @@ def google_reviews():
     return f'''<section class="section g-reviews">
   <div class="wrap">
     <div class="section-intro" data-reveal>
-      <div><p class="eyebrow">Reseñas en Google</p><h2>{g["rating"]} de 5, <span class="accent">con {g["count"]} reseñas.</span></h2></div>
+      <div><p class="eyebrow">Reseñas en Google</p><h2>{g["rating"]} <span class="accent">de 5.</span></h2></div>
       <p class="g-links"><a class="pill" href="{g["url"]}" rel="noopener">Ver todas en Google ↗</a> <a class="text-link" href="{g["write_url"]}" rel="noopener">Deja tu reseña ↗</a></p>
     </div>
     <div class="g-grid">{items}</div>
