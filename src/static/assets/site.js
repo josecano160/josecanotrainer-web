@@ -282,6 +282,38 @@
     window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   }));
 
+  /* ------------------------------------------------ 6. carrusel de famosos
+     Avanza solo hacia la izquierda; se para con el ratón encima o al tocarlo,
+     se puede arrastrar, deslizar con el dedo o mover con las flechas. */
+  $$("[data-carousel]").forEach(car => {
+    const vp = $(".celeb-viewport", car), track = $(".celeb-track", car);
+    const SPEED = 42; // píxeles por segundo
+    let paused = false, drag = null, last = 0, pos = 0;
+    const half = () => track.scrollWidth / 2;
+    const wrap = () => { const h = half(); if (h > 0) { if (vp.scrollLeft >= h) vp.scrollLeft -= h; else if (vp.scrollLeft <= 0) vp.scrollLeft += h; } pos = vp.scrollLeft; };
+    const tick = t => {
+      const dt = last ? Math.min(t - last, 50) : 0; last = t;
+      if (!paused && !drag && !reduce.matches && document.visibilityState === "visible") { pos += SPEED * dt / 1000; vp.scrollLeft = pos; if (vp.scrollLeft >= half()) { pos -= half(); vp.scrollLeft = pos; } }
+      requestAnimationFrame(tick);
+    };
+    vp.addEventListener("scroll", () => { if (paused || drag) wrap(); }, { passive: true });
+    car.addEventListener("mouseenter", () => paused = true);
+    car.addEventListener("mouseleave", () => { paused = false; pos = vp.scrollLeft; });
+    vp.addEventListener("focus", () => paused = true);
+    vp.addEventListener("blur", () => { paused = false; pos = vp.scrollLeft; });
+    vp.addEventListener("touchstart", () => paused = true, { passive: true });
+    vp.addEventListener("touchend", () => setTimeout(() => { paused = false; pos = vp.scrollLeft; }, 2500), { passive: true });
+    vp.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") return; drag = { x: e.clientX, s: vp.scrollLeft }; vp.classList.add("dragging"); vp.setPointerCapture(e.pointerId); });
+    vp.addEventListener("pointermove", e => { if (!drag) return; vp.scrollLeft = drag.s - (e.clientX - drag.x); wrap(); });
+    const end = () => { if (!drag) return; drag = null; vp.classList.remove("dragging"); pos = vp.scrollLeft; };
+    vp.addEventListener("pointerup", end); vp.addEventListener("pointercancel", end);
+    const step = dir => { const w = ($(".celeb", track)?.offsetWidth || 300) + 19; vp.scrollBy({ left: dir * w, behavior: "smooth" }); setTimeout(() => { wrap(); }, 500); };
+    $(".prev", car)?.addEventListener("click", () => step(-1));
+    $(".next", car)?.addEventListener("click", () => step(1));
+    vp.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
+    requestAnimationFrame(() => { vp.scrollLeft = 1; pos = 1; requestAnimationFrame(tick); });
+  });
+
   /* ------------------------------------------------ 5. contador de clics de contacto
      Sin cookies ni datos personales: solo suma 1 al tipo de clic (ver worker.js). */
   function count(tipo) {
