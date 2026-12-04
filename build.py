@@ -164,6 +164,10 @@ def base_graph():
     }
     if b.get("email"):
         business["email"] = b["email"]
+    if b.get("hours"):
+        business["openingHoursSpecification"] = [
+            {"@type": "OpeningHoursSpecification", "dayOfWeek": h["days"], "opens": h["opens"], "closes": h["closes"]}
+            for h in b["hours"]]
     website = {
         "@type": "WebSite",
         "@id": BASE + "/#web",
@@ -369,7 +373,7 @@ def render(page):
 <a class="skip" href="#contenido">Saltar al contenido</a>
 {header(path)}
 <main id="contenido">
-{page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"])).replace("{{blog_cards}}", blog_cards(ARTICLES[:3]))}
+{page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"])).replace("{{blog_cards}}", blog_cards(ARTICLES[:3])).replace("{{google_reviews}}", google_reviews())}
 {related_block(page)}
 </main>
 {footer()}
@@ -415,6 +419,26 @@ def focus_style(name):
 def alt_for(name):
     return html.escape(ALT.get(name, "Jose Cano · FITROOM, entrenamiento personal en Madrid"))
 
+
+
+def google_reviews():
+    """Bloque con reseñas reales de Google (texto literal, nombre abreviado) y enlaces a la ficha."""
+    g = SITE.get("google_reviews")
+    if not g:
+        return ""
+    items = "".join(
+        f'<figure class="g-review" data-reveal><div class="g-stars" aria-label="5 estrellas">★★★★★</div>'
+        f'<blockquote>{html.escape(r["text"])}</blockquote><figcaption>{html.escape(r["name"])} <span>Reseña en Google</span></figcaption></figure>'
+        for r in g["items"])
+    return f'''<section class="section g-reviews">
+  <div class="wrap">
+    <div class="section-intro" data-reveal>
+      <div><p class="eyebrow">Reseñas en Google</p><h2>{g["rating"]} de 5, <span class="accent">con {g["count"]} reseñas.</span></h2></div>
+      <p class="g-links"><a class="pill" href="{g["url"]}" rel="noopener">Ver todas en Google ↗</a> <a class="text-link" href="{g["write_url"]}" rel="noopener">Deja tu reseña ↗</a></p>
+    </div>
+    <div class="g-grid">{items}</div>
+  </div>
+</section>'''
 
 def related_block(page):
     """Tarjetas «También te puede interesar» con enlaces a otras páginas de la web."""
