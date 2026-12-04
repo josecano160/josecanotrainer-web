@@ -31,7 +31,7 @@ TODAY = dt.date.today().isoformat()
 NAV = [
     ("/jose-cano/", "Jose Cano"),
     ("/#estudio", "FITROOM"),
-    ("/entrenamiento-personal/", "Entrenamiento"),
+    ("/entrenamiento-personal/", "Servicios"),
     ("/blog/", "Blog"),
     ("/contacto/", "Contacto"),
 ]
@@ -62,7 +62,7 @@ LEGAL = [
 NAV_EN = [
     ("/en/jose-cano/", "Jose Cano"),
     ("/en/#estudio", "FITROOM"),
-    ("/en/personal-training/", "Training"),
+    ("/en/personal-training/", "Services"),
     ("/en/press/", "Press"),
     ("/en/contact/", "Contact"),
 ]
@@ -99,6 +99,66 @@ T = {
                rev_tag="Google review · in Spanish", stars="5 stars", lang_label="Language"),
 }
 ALT_LANG = {}   # ruta -> ruta equivalente en el otro idioma
+
+# ---------------------------------------------------------------- servicios
+# Barra horizontal de servicios: arriba de cada página de servicio, fija al bajar.
+# Las que tienen página propia se despliegan debajo sin recargar (site.js);
+# Express, Fit y Electrofitness no tienen página y se muestran en una ficha corta.
+SVC = {
+    "es": dict(label="Servicios", home="/entrenamiento-personal/", cta="Consultar con Jose ↗", kicker="Modalidad",
+               note="Consulta con Jose el formato y la disponibilidad.", items=[
+        ("personal", "/entrenamiento-personal/", "Entrenamiento personal"),
+        ("domicilio", "/entrenador-personal-a-domicilio/", "A domicilio"),
+        ("online", "/entrenamiento-personal-online/", "Online"),
+        ("express", None, "Express"),
+        ("fit", None, "Fit"),
+        ("electro", None, "Electrofitness"),
+        ("nutricion", "/nutricion/", "Nutrición"),
+        ("bioimpedancia", "/bioimpedancia/", "Bioimpedancia"),
+        ("presoterapia", "/presoterapia/", "Presoterapia")],
+        mini={"express": ("Entrenamiento Express", "Para agendas muy apretadas: sesiones pensadas para aprovechar al máximo el tiempo del que dispones. Habla con Jose sobre ese tiempo y el objetivo que quieres trabajar."),
+              "fit": ("Entrenamiento Fit", "Un programa para ponerte en forma y mantenerte. Consulta con Jose su contenido y cómo encaja con tu entrenamiento."),
+              "electro": ("Electrofitness", "Entrenamiento con electroestimulación (EMS), siempre guiado por Jose. Consulta con él si esta modalidad es adecuada para ti.")}),
+    "en": dict(label="Services", home="/en/personal-training/", cta="Ask Jose ↗", kicker="Training option",
+               note="Ask Jose about the format and availability.", items=[
+        ("personal", "/en/personal-training/", "Personal training"),
+        ("domicilio", "/en/personal-trainer-at-home/", "At home"),
+        ("online", "/en/online-personal-training/", "Online"),
+        ("express", None, "Express"),
+        ("fit", None, "Fit"),
+        ("electro", None, "Electrofitness"),
+        ("nutricion", "/en/nutrition/", "Nutrition"),
+        ("bioimpedancia", "/en/body-composition-analysis/", "Body composition"),
+        ("presoterapia", "/en/pressotherapy/", "Pressotherapy")],
+        mini={"express": ("Express Training", "For very tight schedules: sessions designed to make the most of the time you have. Talk to Jose about that time and the goal you want to work on."),
+              "fit": ("Fit Training", "A programme to get in shape and stay there. Ask Jose what it involves and how it fits with your training."),
+              "electro": ("Electrofitness", "Training with electrical muscle stimulation (EMS), always guided by Jose. Ask him whether this option is right for you.")}),
+}
+
+
+def svc_wrap(page, inner):
+    """Cabecera común + barra de servicios + panel con el contenido de la página."""
+    lang, key = lang_of(page), page["service"]
+    c = SVC[lang]
+    hero = (SRC / "partials" / f"servicios-hero.{lang}.html").read_text(encoding="utf-8")
+    hero = hero.replace("{{tag}}", "h1" if key == "personal" else "h2")
+    tabs = []
+    for k, href, label in c["items"]:
+        on = k == key
+        target = href or f"#{k}"
+        extra = ' data-mini="1"' if not href else ""
+        tabs.append(f'<li><a class="svc-tab{" is-active" if on else ""}" href="{target}" data-svc="{k}"{extra}'
+                    f'{" aria-current=\"page\"" if on else ""}><span>{html.escape(label)}</span><i aria-hidden="true">▾</i></a></li>')
+    minis = "".join(
+        f'<template id="svc-mini-{k}"><section class="section svc-mini"><div class="wrap"><div class="svc-mini-card">'
+        f'<span class="label">{c["kicker"]}</span><h2>{html.escape(t)}</h2><p class="lead">{html.escape(d)}</p>'
+        f'<div class="actions"><a class="btn" href="https://wa.me/{SITE["business"]["whatsapp"]}" rel="noopener">{c["cta"]}</a></div>'
+        f'<p class="note">{c["note"]}</p></div></div></section></template>'
+        for k, (t, d) in c["mini"].items())
+    return (f'{hero}<nav class="svc-tabs" aria-label="{c["label"]}"><div class="wrap"><p class="svc-tabs-label">{c["label"]}</p>'
+            f'<ul>{"".join(tabs)}</ul></div></nav>'
+            f'<div class="svc-panel" id="servicio" data-svc="{key}">{inner}</div>{minis}')
+
 
 
 def lang_of(page):
@@ -325,11 +385,12 @@ def lang_switch(current, lang):
             f'<a href="{en_href}" hreflang="en" lang="en"{cur if lang == "en" else ""}>EN</a></div>')
 
 
-def header(current, lang="es"):
+def header(current, lang="es", nav_current=None):
     t = T[lang]
     cur = ' aria-current="page"'
+    nav_current = nav_current or current
     links = "".join(
-        f'<li><a href="{href}"{cur if href == current else ""}>{label}</a></li>'
+        f'<li><a href="{href}"{cur if href == nav_current else ""}>{label}</a></li>'
         for href, label in (NAV_EN if lang == "en" else NAV))
     wa = SITE["business"]["whatsapp"]
     home = "/en/" if lang == "en" else "/"
@@ -406,6 +467,11 @@ def render(page):
         canonical += (f'\n<link rel="alternate" hreflang="es" href="{es_u}">'
                       f'\n<link rel="alternate" hreflang="en" href="{en_u}">'
                       f'\n<link rel="alternate" hreflang="x-default" href="{es_u}">')
+    main_html = (page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"]))
+                 .replace("{{blog_cards}}", blog_cards(ARTICLES[:3])).replace("{{google_reviews}}", google_reviews(lang))
+                 + "\n" + related_block(page))
+    if page.get("service"):
+        main_html = svc_wrap(page, main_html)
     doc = f'''<!DOCTYPE html>
 <html lang="{lang}">
 <head>
@@ -439,10 +505,9 @@ def render(page):
 </head>
 <body class="page-{page["src"].replace(".html", "")}" data-tour="{html.escape(SITE["business"]["tour_360"])}">
 <a class="skip" href="#contenido">{t["skip"]}</a>
-{header(path, lang)}
+{header(path, lang, SVC[lang]["home"] if page.get("service") else None)}
 <main id="contenido">
-{page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"])).replace("{{blog_cards}}", blog_cards(ARTICLES[:3])).replace("{{google_reviews}}", google_reviews(lang))}
-{related_block(page)}
+{main_html}
 </main>
 {footer(lang)}
 <dialog class="detail" id="detail-dialog" aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="{t["close"]}">✕</button><div class="dialog-inner"><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><div id="dialog-body"></div></div></dialog>

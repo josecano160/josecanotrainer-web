@@ -274,13 +274,11 @@
   }
 
   /* ------------------------------------------------ 3. apariciones */
-  const items = $$("[data-reveal]");
-  if ("IntersectionObserver" in window && !reduce.matches) {
-    const io = new IntersectionObserver(entries => entries.forEach(en => {
-      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
-    items.forEach(el => io.observe(el));
-  } else items.forEach(el => el.classList.add("in"));
+  const io = ("IntersectionObserver" in window && !reduce.matches) ? new IntersectionObserver(entries => entries.forEach(en => {
+    if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+  }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }) : null;
+  const reveal = (root = document) => $$("[data-reveal]", root).forEach(el => io ? io.observe(el) : el.classList.add("in"));
+  reveal();
 
   /* ------------------------------------------------ 4. formulario → WhatsApp */
   $$("form[data-whatsapp]").forEach(form => form.addEventListener("submit", e => {
@@ -294,13 +292,14 @@
   /* ------------------------------------------------ 6. carrusel de famosos
      Avanza solo hacia la izquierda; se para con el ratón encima o al tocarlo,
      se puede arrastrar, deslizar con el dedo o mover con las flechas. */
-  $$("[data-carousel]").forEach(car => {
+  const initCarousel = car => {
     const vp = $(".celeb-viewport", car), track = $(".celeb-track", car);
     const SPEED = 42; // píxeles por segundo
     let paused = false, drag = null, last = 0, pos = 0;
     const half = () => track.scrollWidth / 2;
     const wrap = () => { const h = half(); if (h > 0) { if (vp.scrollLeft >= h) vp.scrollLeft -= h; else if (vp.scrollLeft <= 0) vp.scrollLeft += h; } pos = vp.scrollLeft; };
     const tick = t => {
+      if (!car.isConnected) return; // el panel de servicios lo ha sustituido
       const dt = last ? Math.min(t - last, 50) : 0; last = t;
       if (!paused && !drag && !reduce.matches && document.visibilityState === "visible") { pos += SPEED * dt / 1000; vp.scrollLeft = pos; if (vp.scrollLeft >= half()) { pos -= half(); vp.scrollLeft = pos; } }
       requestAnimationFrame(tick);
@@ -321,7 +320,79 @@
     $(".next", car)?.addEventListener("click", () => step(1));
     vp.addEventListener("keydown", e => { if (e.key === "ArrowRight") step(1); if (e.key === "ArrowLeft") step(-1); });
     requestAnimationFrame(() => { vp.scrollLeft = 1; pos = 1; requestAnimationFrame(tick); });
-  });
+  };
+  $$("[data-carousel]").forEach(initCarousel);
+
+  /* ------------------------------------------------ 7. servicios
+     Barra horizontal fija con todos los servicios. Al pulsar uno, su página se
+     despliega debajo sin recargar y la barra sigue a la vista. Cada servicio
+     conserva su propia dirección (Google y el botón «atrás» funcionan igual).
+     Sin JavaScript, o en la vista previa local, los enlaces abren la página. */
+  const tabsBar = $(".svc-tabs");
+  if (tabsBar) {
+    const live = /^https?:$/.test(location.protocol);
+    const tabs = () => $$(".svc-tab", tabsBar);
+    const headerH = () => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header")) || 84;
+    const setActive = key => tabs().forEach(a => {
+      const on = a.dataset.svc === key;
+      a.classList.toggle("is-active", on);
+      if (on) { a.setAttribute("aria-current", "page"); const ul = a.closest("ul"); if (ul.scrollWidth > ul.clientWidth) ul.scrollTo({ left: a.offsetLeft - 24, behavior: "smooth" }); }
+      else a.removeAttribute("aria-current");
+    });
+    const toPanel = panel => {
+      let y = 0; for (let el = panel; el; el = el.offsetParent) y += el.offsetTop; // sin contar la animación
+      y -= headerH() + tabsBar.offsetHeight;
+      if (Math.abs(scrollY - y) > 4) scrollTo({ top: y, behavior: reduce.matches ? "auto" : "smooth" });
+    };
+    const swap = (panel, key) => {
+      const old = $(".svc-panel");
+      panel.classList.add("svc-enter");
+      old.replaceWith(panel);
+      setActive(key);
+      reveal(panel);
+      $$("[data-carousel]", panel).forEach(initCarousel);
+      toPanel(panel);
+      requestAnimationFrame(() => requestAnimationFrame(() => { panel.classList.add("svc-open"); panel.classList.remove("svc-enter"); }));
+    };
+    const mini = (key, push) => {
+      const tpl = $(`#svc-mini-${key}`); if (!tpl) return false;
+      const panel = document.createElement("div");
+      panel.className = "svc-panel"; panel.id = "servicio"; panel.dataset.svc = key;
+      panel.append(tpl.content.cloneNode(true));
+      swap(panel, key);
+      if (push) history.pushState({ svc: key }, "", `${location.pathname}#${key}`);
+      return true;
+    };
+    const load = (url, key, push) => fetch(url, { credentials: "same-origin" })
+      .then(r => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then(text => {
+        const doc = new DOMParser().parseFromString(text, "text/html");
+        const fresh = $(".svc-panel", doc); if (!fresh) throw new Error("sin panel");
+        swap(document.importNode(fresh, true), key);
+        document.title = doc.title;
+        const ls = $(".lang-switch", doc), cur = $(".lang-switch");
+        if (ls && cur) cur.replaceWith(document.importNode(ls, true));
+        if (push) history.pushState({ svc: key }, "", url);
+      })
+      .catch(() => { location.href = url; });
+    tabsBar.addEventListener("click", e => {
+      const a = e.target.closest("a.svc-tab");
+      if (!a || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (a.dataset.mini) { e.preventDefault(); mini(a.dataset.svc, true); return; }
+      if (!live) return;
+      e.preventDefault();
+      if (a.classList.contains("is-active") && !location.hash) { toPanel($(".svc-panel")); return; }
+      load(a.href, a.dataset.svc, true);
+    });
+    addEventListener("popstate", () => {
+      const k = location.hash.slice(1);
+      if (k && mini(k, false)) return;
+      const a = tabs().find(t => !t.dataset.mini && new URL(t.href, location.href).pathname === location.pathname);
+      if (a && live) load(location.href, a.dataset.svc, false);
+    });
+    const k0 = location.hash.slice(1);
+    if (k0 && $(`#svc-mini-${k0}`)) mini(k0, false);
+  }
 
   /* ------------------------------------------------ 5. contador de clics de contacto
      Sin cookies ni datos personales: solo suma 1 al tipo de clic (ver worker.js). */
