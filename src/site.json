@@ -36,7 +36,7 @@
     "phone": "+34666517224",
     "phone_display": "666 51 72 24",
     "whatsapp": "34666517224",
-    "email": "",
+    "email": "pesass52@gmail.com",
     "maps_url": "https://www.google.com/maps/search/?api=1&query=FITROOM+by+Jose+Cano+Calle+de+Lagasca+5+28001+Madrid",
     "services": [
       "Entrenamiento personal",
@@ -45,7 +45,23 @@
       "Presoterapia"
     ],
     "tour_360": "https://www.google.com/local/place/fid/0xd422899a5d4ea7f:0x6cae1a2abf78ad4f/photosphere?iu=https://lh3.googleusercontent.com/gps-cs-s/ANWiy9SMnct_Kj_XoTFEMzu-Q8FcWb-hFI2nHedhK_GZ1X6bOmlr5-dw2Fz83MCI9OzNyN2C1wOZ29nJnYNbxyfES_xGFNZYrvrE9lpeMtWBXHqJ-axK8BEhUBvkhpXJ2c7X9TFsd8L0-w%3Dw160-h106-k-no-pi-0-ya3.4977572-ro-0-fo100&ik=CAoSF0NJSE0wb2dLRUlDQWdJQ2FncnlmekFF&vp=DQAAAAAVAAAAAA",
-    "maps_cid_url": "https://www.google.com/maps?cid=7831225572947176783"
+    "maps_cid_url": "https://www.google.com/maps?cid=7831225572947176783",
+    "hours": [
+      {
+        "days": [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday"
+        ],
+        "opens": "12:00",
+        "closes": "21:00"
+      }
+    ],
+    "hours_text": "De lunes a viernes, de 12:00 a 21:00",
+    "legal_owner": "Jose Manuel Cano Gracia",
+    "nif": "28469353E"
   },
   "social": {
     "instagram_jose": "https://www.instagram.com/josecano_trainer/",
@@ -63,5 +79,33 @@
     "date": "2017-05-23",
     "isbn": "9788427043503",
     "pages": 260
+  },
+  "google_reviews": {
+    "rating": "4,9",
+    "count": 81,
+    "url": "https://www.google.com/maps?cid=7831225572947176783",
+    "write_url": "https://g.page/r/CU-teL8qGq5sEBM/review",
+    "items": [
+      {
+        "name": "Vernon C.",
+        "text": "Fitroom by José Cano, es ponerse en manos del mejor 💪🥇, un profesional de alto nivel, y sobretodo un excelente ser humano, que te escucha, y te brinda una atención personalizada; sabe guiarte, aconsejarte, y corregirte de la mejor manera, quien te transmite seguridad, y te potencia esas ganas de lograr tus metas."
+      },
+      {
+        "name": "Bárbara H.",
+        "text": "Jose y todo su equipo son una gran familia. Con su apoyo, implicación y en un ambiente tranquilo e íntimo, hacen que consigas mejorar tanto física como mentalmente. Sin duda el mejor lugar para entrenar."
+      },
+      {
+        "name": "Gisela A.",
+        "text": "¡Un equipo maravilloso! Sin duda, entrenar con José ha sido un gran acierto. Su cuidado, dedicación y profesionalismo hacen que realmente quieras ir cada día y comprometerte con tu salud. Totalmente recomendable."
+      },
+      {
+        "name": "Paul D.",
+        "text": "José persona con mucho conocimiento del Tema, buen trato y sobre todo buena persona con mucha paciencia al enseñar."
+      },
+      {
+        "name": "Rafael C.",
+        "text": "El mejor equipo de profesionales que jamás he conocido. Es un gusto entrenar con José, Sonia y Mónica."
+      }
+    ]
   }
 }

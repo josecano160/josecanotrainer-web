@@ -851,3 +851,17 @@ dialog.detail .career-signature figure { box-shadow: none; }
   .journey.is-3d .training-plane .full-image { object-position: 96% 30%; }
   .article-cover img { max-height: 460px; }
 }
+
+/* ================================================ reseñas de Google */
+.g-reviews .section-intro { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 16px 32px; }
+.g-links { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 0; }
+.g-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 28px; }
+.g-review { margin: 0; padding: 24px 24px 20px; border-radius: 20px; border: 1px solid #ffffffb8; background: linear-gradient(145deg, #ffffffc2, #ffffff70); box-shadow: 0 10px 30px #4a3a2a12; display: flex; flex-direction: column; gap: 12px; }
+.g-stars { color: #c9862f; letter-spacing: .12em; font-size: 15px; }
+.g-review blockquote { margin: 0; font-size: 15px; line-height: 1.6; color: var(--ink); font-style: normal; }
+.g-review figcaption { margin-top: auto; font-weight: 700; font-size: 14px; }
+.g-review figcaption span { display: block; font-weight: 400; font-size: 12px; color: var(--muted, #5b645f); }
+.g-grid { display: block; column-count: 3; column-gap: 16px; }
+.g-review { break-inside: avoid; margin-bottom: 16px; }
+@media (max-width: 1020px) { .g-grid { column-count: 2; } }
+@media (max-width: 620px) { .g-grid { column-count: 1; } }
