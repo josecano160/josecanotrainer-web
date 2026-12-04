@@ -102,7 +102,8 @@
         }
       });
       fill.style.transform = `scaleX(${fraction})`;
-      hint.textContent = progress > count - 1.3 ? "Sigue descubriendo a Jose ↓" : "Desliza para descubrir ↓";
+      const en = document.documentElement.lang === "en";
+      hint.textContent = progress > count - 1.3 ? (en ? "Keep discovering Jose ↓" : "Sigue descubriendo a Jose ↓") : (en ? "Scroll to discover ↓" : "Desliza para descubrir ↓");
     };
     const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(paint); } };
     const configure = () => {
@@ -136,7 +137,15 @@
   }
 
   /* ------------------------------------------------ 2. ventanas de detalle */
-  const SERVICES = {
+  const EN = document.documentElement.lang === "en";
+  const L = (es, en) => (EN ? en : es);
+  const SERVICES = EN ? {
+    domicilio: ["Training at home", "Train at home with the same one-to-one coaching as in the studio. Talk to Jose about your space, your schedule and where you live."],
+    online: ["Online training", "Live video sessions for when you travel or prefer to train remotely. Tell Jose your goals and you will plan the follow-up together."],
+    express: ["Express training", "For very tight schedules. Talk to Jose about the time you have and the goal you want to work on."],
+    fit: ["Fit training", "Ask Jose about the programme and how it fits with your training."],
+    electro: ["Electrofitness", "Training with electrical muscle stimulation (EMS). Ask Jose whether this format is right for you."],
+  } : {
     domicilio: ["Entrenamiento a domicilio", "Entrena en casa con el mismo acompañamiento personal que en el estudio. Habla con Jose sobre tu espacio, tus horarios y la zona en la que vives."],
     online: ["Entrenamiento online", "Sesiones por videoconferencia para cuando viajas o prefieres entrenar a distancia. Cuéntale a Jose tus objetivos y organizaréis juntos el seguimiento."],
     express: ["Entrenamiento Express", "Para agendas muy apretadas. Habla con Jose sobre el tiempo del que dispones y el objetivo que quieres trabajar."],
@@ -155,7 +164,7 @@
     const gl = canvas.getContext("webgl", { antialias: true });
     const img = new Image();
     let yaw = -0.63, pitch = -0.08, fov = 1.45, auto = true, raf = 0, ready = false;
-    if (!gl) { box.classList.add("pano-flat"); box.innerHTML = `<div class="pano-scroll"><img src="${src}" alt="Vista panorámica de FITROOM"></div>`; return; }
+    if (!gl) { box.classList.add("pano-flat"); box.innerHTML = `<div class="pano-scroll"><img src="${src}" alt="${L("Vista panorámica de FITROOM", "Panoramic view of FITROOM")}"></div>`; return; }
     const vs = "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
     const fs = "precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tf,asp;" +
       "void main(){vec3 d=normalize(vec3(v.x*tf*asp,v.y*tf,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);" +
@@ -223,12 +232,12 @@
     };
     const service = key => {
       const s = SERVICES[key]; if (!s) return;
-      open(s[0], "Modalidades de entrenamiento");
-      body.innerHTML = `<p class="lead">${esc(s[1])}</p><div class="actions"><a class="pill warm" href="${WA}" rel="noopener">Consultar con Jose ↗</a></div><p class="modal-note">Consulta el formato y la disponibilidad con Jose.</p>`;
+      open(s[0], L("Modalidades de entrenamiento", "Training options"));
+      body.innerHTML = `<p class="lead">${esc(s[1])}</p><div class="actions"><a class="pill warm" href="${WA}" rel="noopener">${L("Consultar con Jose ↗", "Ask Jose ↗")}</a></div><p class="modal-note">${L("Consulta el formato y la disponibilidad con Jose.", "Ask Jose about the format and availability.")}</p>`;
     };
     const detail = name => {
       if (name === "cv") {
-        open("El currículum de Jose Cano", "Trayectoria completa");
+        open(L("El currículum de Jose Cano", "Jose Cano's full record"), L("Trayectoria completa", "Career"));
         const src = $("#cv-content");
         if (src) {
           const copy = src.cloneNode(true);
@@ -237,17 +246,17 @@
           $$("[data-reveal]", copy).forEach(el => { el.removeAttribute("data-reveal"); el.classList.remove("in"); });
           const d = $("details", copy); if (d) d.open = true;
           body.append(copy);
-        } else body.innerHTML = `<p><a class="pill" href="${link("palmares")}">Ver el palmarés ↗</a></p>`;
+        } else body.innerHTML = `<p><a class="pill" href="${link(L("palmares", "achievements"))}">${L("Ver el palmarés ↗", "See his achievements ↗")}</a></p>`;
       } else if (name === "tour") {
-        open("Entra en FITROOM", "Visita virtual / 360°");
-        body.innerHTML = `<div class="pano-viewer"><canvas aria-label="Visita 360° del estudio FITROOM: arrastra para mirar alrededor"></canvas><p class="pano-hint">Arrastra para mirar alrededor · rueda o pellizca para acercar</p></div><a class="text-link" href="${esc(tour)}" target="_blank" rel="noopener">Ver también en Google Maps ↗</a>`;
+        open(L("Entra en FITROOM", "Step inside FITROOM"), L("Visita virtual / 360°", "Virtual tour / 360°"));
+        body.innerHTML = `<div class="pano-viewer"><canvas aria-label="${L("Visita 360° del estudio FITROOM: arrastra para mirar alrededor", "360° tour of the FITROOM studio: drag to look around")}"></canvas><p class="pano-hint">${L("Arrastra para mirar alrededor · rueda o pellizca para acercar", "Drag to look around · scroll or pinch to zoom")}</p></div><a class="text-link" href="${esc(tour)}" target="_blank" rel="noopener">${L("Ver también en Google Maps ↗", "Also on Google Maps ↗")}</a>`;
         mountPano($(".pano-viewer", body), panoSrc());
       } else if (name === "training") {
-        open("El entrenamiento, a tu medida", "FITROOM y otras modalidades");
-        body.innerHTML = `<p class="lead">En FITROOM o donde te venga mejor. Hablemos de tu entrenamiento.</p><div class="modal-services"><button type="button" data-go="${link("entrenamiento-personal")}"><span>Entrenamiento personal en FITROOM</span><span>↗</span></button>${Object.entries(SERVICES).map(([k, s]) => `<button type="button" data-service="${k}"><span>${esc(s[0])}</span><span>↗</span></button>`).join("")}</div>`;
+        open(L("El entrenamiento, a tu medida", "Training, tailored to you"), L("FITROOM y otras modalidades", "FITROOM and other options"));
+        body.innerHTML = `<p class="lead">${L("En FITROOM o donde te venga mejor. Hablemos de tu entrenamiento.", "At FITROOM or wherever suits you best. Let's talk about your training.")}</p><div class="modal-services"><button type="button" data-go="${link(L("entrenamiento-personal", "personal-training"))}"><span>${L("Entrenamiento personal en FITROOM", "Personal training at FITROOM")}</span><span>↗</span></button>${Object.entries(SERVICES).map(([k, s]) => `<button type="button" data-service="${k}"><span>${esc(s[0])}</span><span>↗</span></button>`).join("")}</div>`;
       } else if (name === "video") {
-        open("Visitamos a Jose Cano", "Reportaje");
-        body.innerHTML = `<iframe class="tour-frame" title="Reportaje: visitamos a José Cano (YouTube)" src="https://www.youtube-nocookie.com/embed/p24iYBa_FBg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><a class="text-link" href="${link("prensa")}">Más entrevistas y reportajes ↗</a>`;
+        open(L("Visitamos a Jose Cano", "A visit to Jose Cano"), L("Reportaje", "Feature"));
+        body.innerHTML = `<iframe class="tour-frame" title="Reportaje: visitamos a José Cano (YouTube)" src="https://www.youtube-nocookie.com/embed/p24iYBa_FBg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><a class="text-link" href="${link(L("prensa", "press"))}">${L("Más entrevistas y reportajes ↗", "More interviews and features ↗")}</a>`;
       }
     };
     document.addEventListener("click", e => {
@@ -277,7 +286,7 @@
   $$("form[data-whatsapp]").forEach(form => form.addEventListener("submit", e => {
     e.preventDefault();
     const f = new FormData(form);
-    const text = `Hola Jose, soy ${f.get("nombre")}. ${f.get("mensaje")} (Modalidad: ${f.get("modalidad")})`;
+    const text = EN ? `Hi Jose, I'm ${f.get("nombre")}. ${f.get("mensaje")} (Option: ${f.get("modalidad")})` : `Hola Jose, soy ${f.get("nombre")}. ${f.get("mensaje")} (Modalidad: ${f.get("modalidad")})`;
     count("whatsapp");
     window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   }));

@@ -961,3 +961,13 @@ dialog.detail .career-signature figure { box-shadow: none; }
 /* tarjeta de datos en las páginas de barrios */
 .zone-card { padding: clamp(1.6rem, 3vw, 2.4rem); }
 .zone-card .check { margin: .8rem 0 0; }
+
+/* selector de idioma ES · EN */
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border-radius: 999px; background: var(--glass); border: 1px solid var(--glass-line); box-shadow: 0 6px 18px rgba(66, 48, 28, .08); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.lang-switch a { display: block; padding: 5px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; letter-spacing: .08em; color: var(--ink-3); line-height: 1; }
+.lang-switch a:hover { color: var(--ink); background: rgba(255, 255, 255, .9); }
+.lang-switch a[aria-current="true"] { background: var(--ink); color: var(--pearl); }
+.header-inner .lang-switch { margin-left: auto; }
+.header-inner .lang-switch + .header-cta { margin-left: 0; }
+@media (max-width: 1020px) { .lang-switch { order: 2; } .header-cta { order: 3 !important; margin-left: 0 !important; } .main-nav { order: 4 !important; } }
+@media (max-width: 420px) { .lang-switch a { padding: 5px 7px; font-size: 11px; } .header-cta { padding: 8px 12px !important; font-size: 13px !important; } }
