@@ -871,3 +871,17 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .quote-avatar { width: 52px; height: 52px; flex: none; border-radius: 50%; object-fit: cover; border: 2px solid #fff; box-shadow: 0 0 0 1px rgba(146, 85, 46, .35), 0 6px 16px rgba(66, 48, 28, .12); }
 .quotes figcaption .quote-who { display: block; font-size: 14px; font-weight: 700; color: var(--ink); }
 .quotes figcaption .quote-who span { display: block; font-size: 12px; font-weight: 400; color: #6c7566; }
+
+/* galerías de fotos sin recortes (cada foto con su proporción real) */
+.media-grid { column-count: 3; column-gap: 1.2rem; margin-top: 2rem; }
+.media-grid.two { column-count: 2; }
+.media-grid.one { column-count: 1; max-width: 760px; }
+.media-grid .media { break-inside: avoid; margin: 0 0 1.2rem; }
+.media img { width: 100%; height: auto; display: block; border-radius: 18px; box-shadow: 0 12px 30px rgba(66, 48, 28, .1); }
+.media figcaption { margin-top: .6rem; font-size: 14px; color: #6c7566; letter-spacing: -.01em; }
+.media.single { margin: 0; }
+@media (max-width: 900px) { .media-grid { column-count: 2; } }
+@media (max-width: 560px) { .media-grid, .media-grid.two { column-count: 1; } }
+/* famosos */
+.famous-names { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .55rem; }
+.famous-names li { padding: .5rem 1rem; border-radius: 999px; background: #fff; border: 1px solid rgba(146, 85, 46, .25); font-size: 15px; font-weight: 700; letter-spacing: -.02em; color: #202725; }
