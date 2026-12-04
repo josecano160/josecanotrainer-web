@@ -993,11 +993,9 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .svc-mini-card { max-width: 720px; padding: clamp(2rem, 4vw, 3rem); border-radius: 28px; background: var(--white); border: 1px solid var(--line); box-shadow: var(--shadow); }
 .svc-mini-card h2 { margin-top: .4rem; }
 @media (max-width: 900px) {
-  .svc-tabs .wrap { width: 100%; padding: .6rem 0 .6rem 1.5rem; gap: .9rem; }
-  .svc-tabs-label { display: none; }
-  .svc-tabs ul { flex-wrap: nowrap; justify-content: flex-start; margin: 0; overflow-x: auto; scrollbar-width: none; padding-right: 1.5rem; -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); }
-  .svc-tabs ul::-webkit-scrollbar { display: none; }
-  .svc-tab { font-size: .9rem; padding: .55rem .85rem; }
+  .svc-tabs .wrap { width: 100%; padding: .55rem .75rem; }
+  .svc-tabs ul { gap: .35rem; justify-content: center; }
+  .svc-tab { font-size: .82rem; padding: .42rem .7rem; gap: .35rem; }
 }
 @media (prefers-reduced-motion: reduce) { .svc-panel.svc-open { transition: none; } }
 
@@ -1008,3 +1006,9 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .photo-tag--hero { left: auto; right: 24px; bottom: 64px; }
 .studio-plane .photo-tag { left: auto; right: 24px; bottom: 24px; }
 @media (max-width: 760px) { .photo-tag--hero { right: auto; left: 16px; bottom: auto; top: 46%; } .photo-tag { font-size: 10px; } }
+
+/* menú del móvil: fondo opaco para que se lea bien */
+@media (max-width: 1020px) {
+  .main-nav ul { background: var(--white); border: 1px solid var(--line); box-shadow: 0 22px 60px rgba(32, 39, 37, .22); backdrop-filter: none; -webkit-backdrop-filter: none; }
+}
+@media (max-width: 400px) { .svc-tab { font-size: .78rem; padding: .4rem .6rem; } .svc-tab:not(.is-active) i { display: none; } }
