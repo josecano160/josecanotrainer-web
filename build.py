@@ -141,7 +141,7 @@ def base_graph():
         "name": b["name"],
         "url": BASE + "/",
         "logo": BASE + "/img/logo/fitroom-insignia-circulo.png",
-        "image": [BASE + "/img/og-default.png", BASE + "/img/fotos/estudio-fitroom-panoramica.webp", BASE + "/img/fotos/estudio-fitroom-pesas.webp"],
+        "image": [BASE + "/img/og-default.jpg", BASE + "/img/fotos/estudio-fitroom-panoramica.webp", BASE + "/img/fotos/estudio-fitroom-pesas.webp"],
         "telephone": b["phone"],
         "address": {
             "@type": "PostalAddress",
@@ -153,7 +153,7 @@ def base_graph():
         },
         "areaServed": f'{b["neighbourhood"]}, {b["locality"]}',
         "founder": {"@id": person_id()},
-        "hasMap": b["maps_url"],
+        "hasMap": b.get("maps_cid_url", b["maps_url"]),
         "sameAs": [SITE["social"]["instagram_fitroom"]],
         "makesOffer": [
             {"@type": "Offer", "itemOffered": {"@type": "Service", "name": s}}
@@ -329,7 +329,7 @@ def render(page):
     url = BASE + path
     title = page["title"]
     desc = page["description"]
-    og_img = BASE + page.get("og_image", "/img/og-default.png")
+    og_img = BASE + page.get("og_image", "/img/og-default.jpg")
     robots = "noindex, follow" if page.get("noindex") == "true" else "index, follow, max-image-preview:large"
     canonical = "" if path == "/404/" else f'<link rel="canonical" href="{url}">'
     doc = f'''<!DOCTYPE html>
@@ -402,7 +402,7 @@ def blog_pages():
   </div>
 </section>
 <section class="section"><div class="wrap">{blog_cards(ARTICLES)}</div></section>'''
-    pages = [{"title": "Blog de Jose Cano: entrenamiento, nutrición y hábitos | FITROOM",
+    pages = [{"title": "Blog de Jose Cano: entrenamiento, nutrición y hábitos",
               "description": "Artículos de Jose Cano, entrenador personal en el Barrio de Salamanca: entrenamiento personalizado, fitness en Madrid, nutrición y hábitos saludables.",
               "path": "/blog/", "breadcrumb": "Blog", "schema_type": "CollectionPage",
               "priority": "0.6", "body": index_body, "src": "blog.html"}]
@@ -493,6 +493,47 @@ Sitemap: {BASE}/sitemap.xml
 """
 
 
+
+def image_size(path: Path):
+    """Ancho y alto de una imagen WebP, PNG o JPEG (solo biblioteca estándar)."""
+    try:
+        data = path.read_bytes()
+    except OSError:
+        return None
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        kind = data[12:16]
+        if kind == b"VP8X":
+            return 1 + int.from_bytes(data[24:27], "little"), 1 + int.from_bytes(data[27:30], "little")
+        if kind == b"VP8 ":
+            return int.from_bytes(data[26:28], "little") & 0x3FFF, int.from_bytes(data[28:30], "little") & 0x3FFF
+        if kind == b"VP8L":
+            bits = int.from_bytes(data[21:25], "little")
+            return (bits & 0x3FFF) + 1, ((bits >> 14) & 0x3FFF) + 1
+    if data[:8] == b"\x89PNG\r\n\x1a\n":
+        return int.from_bytes(data[16:20], "big"), int.from_bytes(data[20:24], "big")
+    if data[:2] == b"\xff\xd8":
+        i = 2
+        while i < len(data) - 9:
+            if data[i] != 0xFF:
+                i += 1; continue
+            marker = data[i + 1]
+            if marker in (0xC0, 0xC1, 0xC2):
+                return int.from_bytes(data[i + 7:i + 9], "big"), int.from_bytes(data[i + 5:i + 7], "big")
+            i += 2 + int.from_bytes(data[i + 2:i + 4], "big")
+    return None
+
+def add_image_sizes(markup: str) -> str:
+    def fix(m):
+        tag = m.group(0)
+        if " width=" in tag:
+            return tag
+        src = re.search(r'src="/([^"]+)"', tag)
+        size = image_size(SRC / "static" / src.group(1)) if src else None
+        if not size:
+            return tag
+        return tag[:-1].rstrip("/").rstrip() + f' width="{size[0]}" height="{size[1]}">'
+    return re.sub(r"<img\b[^>]*>", fix, markup)
+
 def main():
     if OUT.exists():
         shutil.rmtree(OUT)
@@ -505,7 +546,7 @@ def main():
         seen.add(page["path"])
         f = out_file(page["path"])
         f.parent.mkdir(parents=True, exist_ok=True)
-        f.write_text(render(page), encoding="utf-8")
+        f.write_text(add_image_sizes(render(page)), encoding="utf-8")
     (OUT / "sitemap.xml").write_text(sitemap(pages), encoding="utf-8")
     (OUT / "robots.txt").write_text(robots(), encoding="utf-8")
     print(f"{len(pages)} páginas generadas en {OUT.relative_to(ROOT)}/")
