@@ -947,3 +947,9 @@ dialog.detail .career-signature figure { box-shadow: none; }
 .lux .lx-water { animation: lx-water 4s ease-in-out infinite; }
 @keyframes lx-water { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
 @media (prefers-reduced-motion: reduce) { .lux * { animation: none !important; } .lux .lx-band { opacity: .8; } }
+
+/* reseñas de Google en carrusel */
+.g-carousel .celeb-track { align-items: stretch; }
+.g-carousel .g-review { flex: none; width: clamp(280px, 30vw, 380px); margin: 0; display: flex; flex-direction: column; user-select: none; }
+.g-carousel .g-review figcaption { margin-top: auto; padding-top: 1rem; }
+.g-carousel .celeb-nav { top: calc(50% - 23px); }
