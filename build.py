@@ -445,7 +445,7 @@ def blog_cards(articles):
 def blog_pages():
     index_body = f'''<section class="page-hero">
   <div class="wrap">
-    <h1><span class="h1-kw">Blog de entrenamiento, nutrición y hábitos</span>El blog <span class="accent">de Jose.</span></h1>
+    <h1><span class="h1-kw">Blog de entrenamiento, nutrición y hábitos</span> El blog <span class="accent">de Jose.</span></h1>
     <p class="lead">Entrenamiento, nutrición y hábitos, contados por Jose Cano desde su estudio del Barrio de Salamanca.</p>
   </div>
 </section>
