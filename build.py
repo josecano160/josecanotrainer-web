@@ -39,6 +39,8 @@ FOOTER_NAV = [
     ("/jose-cano/", "Jose Cano"),
     ("/palmares/", "Palmarés"),
     ("/entrenamiento-personal/", "Entrenamiento personal"),
+    ("/entrenador-personal-a-domicilio/", "A domicilio"),
+    ("/entrenamiento-personal-online/", "Online"),
     ("/nutricion/", "Nutrición"),
     ("/bioimpedancia/", "Bioimpedancia"),
     ("/presoterapia/", "Presoterapia"),
@@ -245,7 +247,7 @@ def page_schema(page):
             "headline": a["title"],
             "description": a["description"],
             "datePublished": a["date"],
-            "dateModified": a["date"],
+            "dateModified": a.get("updated", a["date"]),
             "image": BASE + "/img/fotos/" + a["image"],
             "author": {"@id": person_id()},
             "publisher": {"@id": business_id()},
@@ -368,6 +370,7 @@ def render(page):
 {header(path)}
 <main id="contenido">
 {page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"])).replace("{{blog_cards}}", blog_cards(ARTICLES[:3]))}
+{related_block(page)}
 </main>
 {footer()}
 <dialog class="detail" id="detail-dialog" aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="Cerrar">✕</button><div class="dialog-inner"><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><div id="dialog-body"></div></div></dialog>
@@ -376,6 +379,52 @@ def render(page):
 '''
     return localize_links(doc, path)
 
+
+
+# Texto alternativo de cada foto (para Google y para quien usa lector de pantalla)
+ALT = {
+    "estudio-fitroom-panoramica.webp": "Sala de entrenamiento de FITROOM by Jose Cano, en la calle Lagasca del Barrio de Salamanca",
+    "estudio-fitroom-ventanal.webp": "Ventanales y zona de entrenamiento del estudio FITROOM en Madrid",
+    "estudio-fitroom-pesas.webp": "Mancuernas y material de fuerza en el estudio de entrenamiento personal FITROOM",
+    "estudio-fitroom-balcon.webp": "Balcón y luz natural del estudio FITROOM, en el Barrio de Salamanca",
+    "estudio-fitroom-pasillo.webp": "Pasillo de trofeos de Jose Cano en el estudio FITROOM",
+    "jose-cano-estudio.webp": "Jose Cano, entrenador personal, en su estudio FITROOM de Madrid",
+    "jose-cano-retrato.webp": "Jose Cano sonriendo en FITROOM, con camiseta del estudio",
+    "jose-cano-brazos-cruzados.webp": "Jose Cano, entrenador personal y Campeón del Mundo de culturismo, con los brazos cruzados",
+    "jose-cano-trofeos.webp": "Jose Cano sentado en el pasillo de trofeos de FITROOM",
+    "jose-cano-competicion.webp": "Fotografía de archivo de Jose Cano en su etapa de competición de culturismo",
+    "jose-cano-libro.webp": "Jose Cano con su libro «Esos malditos 5 kilos»",
+}
+
+
+def alt_for(name):
+    return html.escape(ALT.get(name, "Jose Cano · FITROOM, entrenamiento personal en Madrid"))
+
+
+def related_block(page):
+    """Tarjetas «También te puede interesar» con enlaces a otras páginas de la web."""
+    paths = [x.strip() for x in page.get("related", "").split(",") if x.strip()]
+    cards = []
+    for rp in paths:
+        target = PAGE_INDEX.get(rp)
+        if not target:
+            raise SystemExit(f"Enlace relacionado roto en {page['path']}: {rp}")
+        name = target.get("breadcrumb", target["title"])
+        cards.append(f'<a class="related-card" href="{rp}"><span class="related-name">{html.escape(name)}</span>'
+                     f'<span class="related-desc">{html.escape(target.get("teaser", target["description"]))}</span>'
+                     f'<span class="related-go">Ver más ↗</span></a>')
+    if not cards:
+        return ""
+    return ('<section class="section-tight related"><div class="wrap"><p class="eyebrow">También te puede interesar</p>'
+            f'<div class="related-grid">{"".join(cards)}</div></div></section>')
+
+
+def inline_links(text):
+    """[texto](/ruta/) dentro de los artículos del blog → enlace interno."""
+    return re.sub(r"\[([^\]]+)\]\((/[^)\s]*)\)", r'<a href="\2">\1</a>', text)
+
+
+PAGE_INDEX = {}
 
 # ---------------------------------------------------------------- blog
 def fecha(iso):
@@ -386,7 +435,7 @@ def fecha(iso):
 def blog_cards(articles):
     cards = "".join(
         f'''<a class="blog-card" href="/blog/{a["slug"]}/" data-reveal>
-        <img src="/img/fotos/{a["image"]}" alt="" loading="lazy">
+        <img src="/img/fotos/{a["image"]}" alt="{alt_for(a["image"])}" loading="lazy">
         <div><span class="eyebrow">{html.escape(a["category"])}</span><h3>{html.escape(a["title"])}</h3>
         <p>{html.escape(a["description"])}</p><span class="read">Leer artículo ↗</span></div></a>'''
         for a in articles)
@@ -396,20 +445,19 @@ def blog_cards(articles):
 def blog_pages():
     index_body = f'''<section class="page-hero">
   <div class="wrap">
-    <p class="eyebrow">Artículos</p>
-    <h1>El blog <span class="accent">de Jose.</span></h1>
+    <h1><span class="h1-kw">Blog de entrenamiento, nutrición y hábitos</span>El blog <span class="accent">de Jose.</span></h1>
     <p class="lead">Entrenamiento, nutrición y hábitos, contados por Jose Cano desde su estudio del Barrio de Salamanca.</p>
   </div>
 </section>
 <section class="section"><div class="wrap">{blog_cards(ARTICLES)}</div></section>'''
     pages = [{"title": "Blog de Jose Cano: entrenamiento, nutrición y hábitos",
               "description": "Artículos de Jose Cano, entrenador personal en el Barrio de Salamanca: entrenamiento personalizado, fitness en Madrid, nutrición y hábitos saludables.",
-              "path": "/blog/", "breadcrumb": "Blog", "schema_type": "CollectionPage",
+              "path": "/blog/", "breadcrumb": "Blog", "teaser": "Artículos de Jose sobre entrenamiento, nutrición y hábitos.", "schema_type": "CollectionPage",
               "priority": "0.6", "body": index_body, "src": "blog.html"}]
     for a in ARTICLES:
         parts, in_list = [], False
         for tag, text in a["blocks"]:
-            t = html.escape(text)
+            t = inline_links(html.escape(text))
             if tag == "li":
                 if not in_list:
                     parts.append("<ul>"); in_list = True
@@ -427,12 +475,12 @@ def blog_pages():
   <div class="wrap">
     <p class="eyebrow"><a href="/blog/">El blog de Jose</a> · {html.escape(a["category"])}</p>
     <h1>{html.escape(a["title"])}</h1>
-    <p class="article-meta">Jose Cano · {fecha(a["date"])}</p>
+    <p class="article-meta">Jose Cano · {fecha(a["date"])}{(" · Actualizado el " + fecha(a["updated"])) if a.get("updated") else ""}</p>
   </div>
 </section>
 <section class="section-tight">
   <div class="wrap">
-    <figure class="article-cover"><img src="/img/fotos/{a["image"]}" alt="" width="1200" height="700"></figure>
+    <figure class="article-cover"><img src="/img/fotos/{a["image"]}" alt="{alt_for(a["image"])}"></figure>
     <article class="article-body">
       {"".join(parts)}
       {note}
@@ -444,7 +492,8 @@ def blog_pages():
     </article>
   </div>
 </section>'''
-        pages.append({"title": f'{a["title"]} | Blog de Jose Cano', "description": a["description"],
+        pages.append({"related": ",".join(a.get("related", [])),
+                      "title": f'{a["title"]} | Jose Cano', "description": a["description"],
                       "path": f'/blog/{a["slug"]}/', "breadcrumb": a["title"], "parent": ("/blog/", "Blog"),
                       "schema_type": "WebPage", "priority": "0.5", "body": body, "src": "articulo.html",
                       "article": a})
@@ -539,6 +588,7 @@ def main():
         shutil.rmtree(OUT)
     shutil.copytree(SRC / "static", OUT)
     pages = [parse_page(p) for p in sorted((SRC / "pages").glob("*.html"))] + blog_pages()
+    PAGE_INDEX.update({p["path"]: p for p in pages})
     seen = set()
     for page in pages:
         if page["path"] in seen:
