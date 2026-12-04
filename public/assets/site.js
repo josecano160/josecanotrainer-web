@@ -141,9 +141,9 @@
   const L = (es, en) => (EN ? en : es);
   const SERVICES = EN ? {
     domicilio: ["Training at home", "Train at home with the same one-to-one coaching as in the studio. Talk to Jose about your space, your schedule and where you live."],
-    online: ["Online training", "Live video sessions for when you travel or prefer to train remotely. Tell Jose your goals and you will plan the follow-up together."],
-    express: ["Express training", "For very tight schedules. Talk to Jose about the time you have and the goal you want to work on."],
-    fit: ["Fit training", "Ask Jose about the programme and how it fits with your training."],
+    online: ["Online training", "Live video sessions for when you travel or prefer to train remotely. Tell Jose your goals and you’ll plan the follow-up together."],
+    express: ["Express Training", "For very tight schedules. Talk to Jose about the time you have and the goal you want to work on."],
+    fit: ["Fit Training", "Ask Jose what the programme involves and how it fits with your training."],
     electro: ["Electrofitness", "Training with electrical muscle stimulation (EMS). Ask Jose whether this format is right for you."],
   } : {
     domicilio: ["Entrenamiento a domicilio", "Entrena en casa con el mismo acompañamiento personal que en el estudio. Habla con Jose sobre tu espacio, tus horarios y la zona en la que vives."],
@@ -253,7 +253,7 @@
         mountPano($(".pano-viewer", body), panoSrc());
       } else if (name === "training") {
         open(L("El entrenamiento, a tu medida", "Training, tailored to you"), L("FITROOM y otras modalidades", "FITROOM and other options"));
-        body.innerHTML = `<p class="lead">${L("En FITROOM o donde te venga mejor. Hablemos de tu entrenamiento.", "At FITROOM or wherever suits you best. Let's talk about your training.")}</p><div class="modal-services"><button type="button" data-go="${link(L("entrenamiento-personal", "personal-training"))}"><span>${L("Entrenamiento personal en FITROOM", "Personal training at FITROOM")}</span><span>↗</span></button>${Object.entries(SERVICES).map(([k, s]) => `<button type="button" data-service="${k}"><span>${esc(s[0])}</span><span>↗</span></button>`).join("")}</div>`;
+        body.innerHTML = `<p class="lead">${L("En FITROOM o donde te venga mejor. Hablemos de tu entrenamiento.", "At FITROOM or wherever suits you best. Let’s talk about your training.")}</p><div class="modal-services"><button type="button" data-go="${link(L("entrenamiento-personal", "personal-training"))}"><span>${L("Entrenamiento personal en FITROOM", "Personal training at FITROOM")}</span><span>↗</span></button>${Object.entries(SERVICES).map(([k, s]) => `<button type="button" data-service="${k}"><span>${esc(s[0])}</span><span>↗</span></button>`).join("")}</div>`;
       } else if (name === "video") {
         open(L("Visitamos a Jose Cano", "A visit to Jose Cano"), L("Reportaje", "Feature"));
         body.innerHTML = `<iframe class="tour-frame" title="Reportaje: visitamos a José Cano (YouTube)" src="https://www.youtube-nocookie.com/embed/p24iYBa_FBg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><a class="text-link" href="${link(L("prensa", "press"))}">${L("Más entrevistas y reportajes ↗", "More interviews and features ↗")}</a>`;
@@ -286,7 +286,7 @@
   $$("form[data-whatsapp]").forEach(form => form.addEventListener("submit", e => {
     e.preventDefault();
     const f = new FormData(form);
-    const text = EN ? `Hi Jose, I'm ${f.get("nombre")}. ${f.get("mensaje")} (Option: ${f.get("modalidad")})` : `Hola Jose, soy ${f.get("nombre")}. ${f.get("mensaje")} (Modalidad: ${f.get("modalidad")})`;
+    const text = EN ? `Hi Jose, I'm ${f.get("nombre")}. ${f.get("mensaje")} (Preferred option: ${f.get("modalidad")})` : `Hola Jose, soy ${f.get("nombre")}. ${f.get("mensaje")} (Modalidad: ${f.get("modalidad")})`;
     count("whatsapp");
     window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   }));
