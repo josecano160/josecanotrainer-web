@@ -278,6 +278,24 @@
     e.preventDefault();
     const f = new FormData(form);
     const text = `Hola Jose, soy ${f.get("nombre")}. ${f.get("mensaje")} (Modalidad: ${f.get("modalidad")})`;
+    count("whatsapp");
     window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
   }));
+
+  /* ------------------------------------------------ 5. contador de clics de contacto
+     Sin cookies ni datos personales: solo suma 1 al tipo de clic (ver worker.js). */
+  function count(tipo) {
+    if (!/^https?:$/.test(location.protocol) || /localhost|127\.0\.0\.1/.test(location.hostname)) return;
+    try { navigator.sendBeacon(`/c/${tipo}`); } catch (e) {}
+  }
+  document.addEventListener("click", e => {
+    const a = e.target.closest && e.target.closest("a[href]");
+    if (!a) return;
+    const h = a.getAttribute("href");
+    if (/wa\.me\/|whatsapp/i.test(h)) count("whatsapp");
+    else if (/^tel:/i.test(h)) count("llamada");
+    else if (/^mailto:/i.test(h)) count("correo");
+    else if (/g\.page\/r\/.*review/i.test(h)) count("resena");
+    else if (/google\.[a-z.]+\/maps|maps\.app\.goo|goo\.gl\/maps|maps\?cid=/i.test(h)) count("mapa");
+  }, true);
 })();

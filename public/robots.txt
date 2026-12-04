@@ -2,6 +2,8 @@
 # Buscadores y asistentes de IA son bienvenidos.
 User-agent: *
 Allow: /
+Disallow: /c/
+Disallow: /estadisticas-clics/
 
 User-agent: GPTBot
 Allow: /
