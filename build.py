@@ -30,14 +30,15 @@ TODAY = dt.date.today().isoformat()
 
 NAV = [
     ("/jose-cano/", "Jose Cano"),
-    ("/palmares/", "Palmarés"),
     ("/entrenamiento-personal/", "Entrenamiento"),
-    ("/presoterapia/", "Presoterapia"),
     ("/nutricion/", "Nutrición"),
-    ("/libro-esos-malditos-5-kilos/", "Libro"),
+    ("/bioimpedancia/", "Bioimpedancia"),
+    ("/presoterapia/", "Presoterapia"),
     ("/prensa/", "Prensa"),
     ("/contacto/", "Contacto"),
 ]
+FOOTER_NAV = NAV[:1] + [("/palmares/", "Palmarés")] + NAV[1:6] + [
+    ("/libro-esos-malditos-5-kilos/", "Libro")] + NAV[6:]
 LEGAL = [
     ("/aviso-legal/", "Aviso legal"),
     ("/privacidad/", "Privacidad"),
@@ -114,7 +115,7 @@ def base_graph():
         "disambiguatingDescription": p.get("nickname", ""),
         "description": p["description"],
         "url": BASE + "/jose-cano/",
-        "image": BASE + "/img/logo/fitroom-insignia.png",
+        "image": BASE + "/img/dossier/jose-cano-ilustracion.webp",
         "award": p["awards"],
         "knowsAbout": ["Entrenamiento personal", "Biomecánica", "Nutrición deportiva", "Culturismo",
                        "Entrenamiento de fuerza", "Pérdida de grasa", "Recomposición corporal"],
@@ -128,8 +129,8 @@ def base_graph():
         "@id": business_id(),
         "name": b["name"],
         "url": BASE + "/",
-        "logo": BASE + "/img/logo/fitroom-insignia.png",
-        "image": BASE + "/img/og-default.png",
+        "logo": BASE + "/img/logo/fitroom-insignia-circulo.png",
+        "image": [BASE + "/img/og-default.png", BASE + "/img/dossier/estudio-fitroom.webp"],
         "telephone": b["phone"],
         "address": {
             "@type": "PostalAddress",
@@ -232,6 +233,18 @@ def page_schema(page):
     return json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
 
 
+INTRO = """<div class="intro" aria-hidden="true">
+  <svg class="intro-mark" viewBox="0 0 512 160" fill="none" stroke="currentColor" stroke-width="3">
+    <rect x="136" y="65" width="240" height="30" rx="6"/>
+    <rect x="102" y="5" width="34" height="150" rx="5"/><rect x="376" y="5" width="34" height="150" rx="5"/>
+    <rect x="70" y="28" width="26" height="104" rx="5"/><rect x="416" y="28" width="26" height="104" rx="5"/>
+    <rect x="44" y="57" width="20" height="46" rx="5"/><rect x="448" y="57" width="20" height="46" rx="5"/>
+  </svg>
+  <p class="intro-word">FITROOM</p>
+  <p class="intro-by">by <em>Jose Cano</em></p>
+  <p class="intro-place">Barrio de Salamanca · Madrid</p>
+</div>"""
+
 # ---------------------------------------------------------------- plantilla
 def header(current):
     cur = ' aria-current="page"'
@@ -241,29 +254,31 @@ def header(current):
     wa = SITE["business"]["whatsapp"]
     return f'''<header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href="/" aria-label="FITROOM by Jose Cano, inicio">
-      <img src="/img/logo/fitroom-logo-horizontal-oro.svg" alt="FITROOM by Jose Cano" width="200" height="54">
+    <a class="brand" href="/" aria-label="FITROOM by Jose Cano, Barrio de Salamanca. Inicio">
+      <img src="/img/logo/fitroom-insignia-circulo.svg" alt="FITROOM by Jose Cano" width="58" height="58">
+      <span class="brand-place">Barrio de Salamanca</span>
     </a>
     <nav class="main-nav" aria-label="Principal">
       <input type="checkbox" id="menu-toggle" class="menu-toggle" aria-label="Abrir menú">
       <label for="menu-toggle" class="menu-button"><span></span><span></span><span></span></label>
       <ul>{links}</ul>
     </nav>
-    <a class="header-cta" href="https://wa.me/{wa}" rel="noopener">Hablemos ↗</a>
+    <a class="header-cta" href="https://wa.me/{wa}" rel="noopener">Reserva tu sesión</a>
   </div>
 </header>'''
 
 
 def footer():
     b, s = SITE["business"], SITE["social"]
-    nav = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in NAV)
+    nav = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in FOOTER_NAV)
     legal = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in LEGAL)
     year = dt.date.today().year
     return f'''<footer class="site-footer">
   <div class="wrap footer-grid">
-    <div>
-      <img src="/img/logo/fitroom-logo-oro.svg" alt="FITROOM by Jose Cano" width="150" height="115" class="footer-logo">
-      <p class="muted">Entrenamiento personal, presoterapia y nutrición en el Barrio de Salamanca, Madrid.</p>
+    <div class="footer-brand">
+      <img src="/img/logo/fitroom-insignia-circulo.svg" alt="FITROOM by Jose Cano" width="96" height="96">
+      <span class="brand-place">Barrio de Salamanca · Madrid</span>
+      <p>Estudio privado de entrenamiento personal, nutrición, bioimpedancia y presoterapia.</p>
     </div>
     <div>
       <h2 class="footer-title">Visítanos</h2>
@@ -323,13 +338,16 @@ def render(page):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preload" href="/fonts/crimson-400i.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
+<script src="/assets/site.js" defer></script>
+<script>try{{if(sessionStorage.getItem("fr-intro"))document.documentElement.classList.add("no-intro");sessionStorage.setItem("fr-intro","1")}}catch(e){{}}</script>
 <script type="application/ld+json">
 {page_schema(page)}
 </script>
 </head>
-<body class="page-{page["src"].replace(".html", "")}">
-<a class="skip" href="#contenido">Saltar al contenido</a>
+<body class="page-{page["src"].replace(".html", "")}{" has-intro" if path == "/" else ""}">
+{INTRO if path == "/" else ""}<a class="skip" href="#contenido">Saltar al contenido</a>
 {header(path)}
 <main id="contenido">
 {page["body"].strip()}
