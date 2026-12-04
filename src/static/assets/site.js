@@ -36,7 +36,7 @@
     const fill = $(".journey-progress span", journey);
     const hint = $(".scroll-hint", journey);
     const prev = $('[data-step="-1"]', journey), next = $('[data-step="1"]', journey);
-    const small = matchMedia("(max-width: 900px), (max-height: 640px)");
+    const small = matchMedia("(max-width: 760px), (max-height: 500px)");
     let enhanced = false, active = -1, pending = false, start = 0, distance = 1, W = 1, H = 1;
 
     const measure = () => {
@@ -45,7 +45,7 @@
       W = scene.clientWidth; H = scene.clientHeight;
     };
     const cardSize = fold => {
-      const w = Math.min(1180, W * 0.86), h = Math.min(690, H - 250);
+      const w = Math.min(1180, W * (W < 1000 ? 0.92 : 0.86)), h = Math.min(690, H - (H < 760 ? 170 : 250));
       return { w: W + (w - W) * fold, h: H + (h - H) * fold };
     };
     const setActive = n => {
@@ -66,6 +66,7 @@
       setActive(current);
       journey.classList.toggle("at-start", fold < 0.5);
       const size = cardSize(1);
+      const off = H < 760 ? 11 : -12;
       planes.forEach((plane, i) => {
         const d = i - progress;
         // la tarjeta actual retrocede; la siguiente sube desde abajo y se coloca encima
@@ -83,12 +84,13 @@
         if (i === 0) {
           const s = cardSize(fold);
           plane.style.width = `${s.w}px`; plane.style.height = `${s.h}px`;
-          plane.style.top = `calc(50% - ${12 * fold}px)`;
+          plane.style.top = `calc(50% + ${off * fold}px)`;
           plane.style.borderRadius = `${28 * fold}px`;
           plane.style.borderColor = `rgba(67,57,45,${0.16 * fold})`;
           plane.style.boxShadow = fold > 0.02 ? `0 30px 90px rgba(40,30,18,${0.22 * fold})` : "none";
         } else {
           plane.style.width = `${size.w}px`; plane.style.height = `${size.h}px`;
+          plane.style.top = `calc(50% + ${off}px)`;
         }
       });
       fill.style.transform = `scaleX(${fraction})`;

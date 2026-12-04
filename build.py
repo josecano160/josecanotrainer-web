@@ -355,8 +355,8 @@ def render(page):
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="preload" href="/fonts/bodoni-moda.woff" as="font" type="font/woff" crossorigin>
-<link rel="preload" href="/fonts/jost.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="/fonts/inter-700.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/site.js" defer></script>
 <script type="application/ld+json">
