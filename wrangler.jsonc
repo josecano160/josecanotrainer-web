@@ -1,11 +1,18 @@
 {
   // Web estática de josecanotrainer.com, servida por Cloudflare Workers.
   // Cloudflare publica el contenido de la carpeta public/ tal cual.
+  // worker.js solo atiende /c/* (contador de clics de contacto) y /estadisticas-clics/.
   "name": "josecanotrainer-web",
+  "main": "worker.js",
   "compatibility_date": "2026-12-03",
   "assets": {
     "directory": "./public",
+    "binding": "ASSETS",
     "not_found_handling": "404-page",
-    "html_handling": "auto-trailing-slash"
-  }
+    "html_handling": "auto-trailing-slash",
+    "run_worker_first": ["/c/*", "/estadisticas-clics", "/estadisticas-clics/"]
+  },
+  "kv_namespaces": [
+    { "binding": "CLICS", "id": "8d1ef1d2637d4bb983fb175c8d264a76" }
+  ]
 }
