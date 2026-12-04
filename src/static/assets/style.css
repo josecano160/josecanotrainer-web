@@ -828,3 +828,15 @@ dialog.detail .career-signature figure { box-shadow: none; }
   .journey.is-3d .book-object { left: 8%; top: 8%; width: auto; height: 74%; max-width: 62%; }
   .journey.is-3d .media-sound { right: 5%; bottom: 7%; width: 58%; padding: .7rem .9rem; }
 }
+
+/* ================================================ SEO: palabra clave en el titular y servicios relacionados */
+.h1-kw { display: block; font-family: var(--sans); font-size: 12px; font-weight: 700; letter-spacing: .16em; line-height: 1.6; text-transform: uppercase; color: var(--copper); margin: 0 0 20px; }
+.related { padding-top: 0; }
+.related .eyebrow { margin-bottom: 16px; }
+.related-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+.related-card { display: flex; flex-direction: column; gap: 6px; padding: 20px 22px; border: 1px solid #ffffffb8; border-radius: 18px; background: linear-gradient(145deg, #ffffffb3, #ffffff66); box-shadow: 0 10px 30px #4a3a2a12; text-decoration: none; color: var(--ink); transition: transform .25s ease, box-shadow .25s ease; }
+.related-card:hover { transform: translateY(-3px); box-shadow: 0 16px 36px #4a3a2a1f; }
+.related-name { font-weight: 700; font-size: 17px; letter-spacing: -.02em; }
+.related-desc { font-size: 14px; line-height: 1.5; color: var(--muted, #5b645f); }
+.related-go { margin-top: auto; padding-top: 6px; font-size: 13px; font-weight: 700; color: var(--copper); }
+.article-body a, .prose a { color: var(--copper); text-decoration: underline; text-underline-offset: 3px; }
