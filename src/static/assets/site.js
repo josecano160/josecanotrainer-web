@@ -1,199 +1,208 @@
 /* FITROOM by Jose Cano — efectos de la web (sin dependencias).
-   1. Recorrido 3D de tarjetas en la portada (como el boceto Ámbar).
-   2. Apariciones suaves al hacer scroll y grabados que se "dibujan".
-   3. Contadores animados. */
-{
+   1. Recorrido de la portada (versión «Perla»): las tarjetas suben desde abajo
+      y se apilan sobre la anterior, que retrocede suavemente.
+   2. Ventanas de detalle: currículum, visita 360°, modalidades y reportaje.
+   3. Apariciones suaves al hacer scroll y cabecera con fondo al bajar.
+   4. Formulario de contacto que prepara el mensaje de WhatsApp.
+   Todo respeta prefers-reduced-motion. Sin JavaScript la web se lee entera. */
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
+  const smooth = n => { n = clamp(n); return n * n * (3 - 2 * n); };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
   document.documentElement.classList.add("js");
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-  /* ------------------------------------------------ 1. recorrido 3D */
-  const journey = document.querySelector("[data-journey]");
-  if (journey) {
-    const planes = [...journey.querySelectorAll(".plane")];
-    const n = planes.length;
-    const tabs = journey.querySelector(".dock-tabs");
-    const status = journey.querySelector(".journey-status");
-    const bar = journey.querySelector(".dock-progress span");
-    const stage = journey.querySelector(".journey-stage");
-    journey.style.setProperty("--chapters", String(n + 0.6));
-    const tabButtons = planes.map((p, i) => {
-      const li = document.createElement("li");
-      const b = document.createElement("button");
-      b.type = "button";
-      b.textContent = p.dataset.title || String(i + 1);
-      b.addEventListener("click", () => goTo(i));
-      li.appendChild(b);
-      tabs.appendChild(li);
-      return b;
-    });
-    let isStatic = false;
-    let ticking = false;
-    let current = -1;
-
-    const mq = window.matchMedia("(max-width: 760px)");
-    function setMode() {
-      isStatic = reduce || mq.matches;
-      journey.classList.toggle("is-3d", !isStatic);
-      if (isStatic) planes.forEach(p => { p.style.transform = ""; p.style.opacity = ""; p.style.zIndex = ""; });
-      else update();
-    }
-
-    function progress() {
-      const rect = journey.getBoundingClientRect();
-      const total = journey.offsetHeight - stage.offsetHeight;
-      const p = Math.min(Math.max(-rect.top / Math.max(total, 1), 0), 1);
-      return p * (n - 1);
-    }
-
-    function goTo(i) {
-      const total = journey.offsetHeight - stage.offsetHeight;
-      const top = journey.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: top + (total * i) / (n - 1) + 1, behavior: reduce ? "auto" : "smooth" });
-    }
-
-    function update() {
-      ticking = false;
-      if (isStatic) return;
-      const t = progress();
-      const vw = stage.clientWidth;
-      const vh = stage.clientHeight;
-      planes.forEach((plane, i) => {
-        const d = i - t;
-        const ad = Math.abs(d);
-        const w = plane.offsetWidth;
-        const h = plane.offsetHeight;
-        let x = d * w * 0.82;
-        let z = -ad * 300;
-        let ry = -d * 22;
-        let s = 1;
-        let radius = 10;
-        if (i === 0 && t < 1) {
-          // la portada empieza a pantalla completa y se encoge hasta ser una tarjeta
-          const grow = Math.max(0, 1 - t / 0.55);
-          const cover = Math.max(vw / w, (vh + 60) / h);
-          s = 1 + (cover - 1) * easeOut(grow);
-          radius = 10 * (1 - grow);
-          if (grow > 0) { x = d * w * 0.82 * (1 - grow); z *= 1 - grow; ry *= 1 - grow; }
-        }
-        plane.style.transform = `translate3d(${x.toFixed(1)}px,0,${z.toFixed(1)}px) rotateY(${ry.toFixed(2)}deg) scale(${s.toFixed(4)})`;
-        plane.style.borderRadius = radius.toFixed(1) + "px";
-        plane.style.opacity = String(Math.max(0, Math.min(1, 1.6 - ad * 0.75)).toFixed(3));
-        plane.style.zIndex = String(100 - Math.round(ad * 10));
-        plane.style.pointerEvents = ad < 0.5 ? "auto" : "none";
-        plane.setAttribute("aria-hidden", ad < 0.5 ? "false" : "true");
-      });
-      journey.classList.toggle("at-start", t < 0.45);
-      planes[0].style.borderColor = t < 0.3 ? "transparent" : "";
-      const idx = Math.round(t);
-      if (idx !== current) {
-        current = idx;
-        tabButtons.forEach((b, i) => b.setAttribute("aria-current", i === idx ? "true" : "false"));
-        status.textContent = `${String(idx + 1).padStart(2, "0")} / ${String(n).padStart(2, "0")} · ${planes[idx].dataset.title}`;
-      }
-      bar.style.width = ((t / (n - 1)) * 100).toFixed(2) + "%";
-    }
-
-    function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
-    function onScroll() { if (!ticking) { ticking = true; requestAnimationFrame(update); } }
-
-    journey.querySelectorAll(".dock-arrow").forEach(b =>
-      b.addEventListener("click", () => goTo(Math.min(n - 1, Math.max(0, Math.round(progress()) + Number(b.dataset.step))))));
-    document.addEventListener("keydown", e => {
-      if (isStatic || !["ArrowLeft", "ArrowRight"].includes(e.key)) return;
-      const r = journey.getBoundingClientRect();
-      if (r.top > 1 || r.bottom < stage.offsetHeight) return;
-      e.preventDefault();
-      goTo(Math.min(n - 1, Math.max(0, Math.round(progress()) + (e.key === "ArrowRight" ? 1 : -1))));
-    });
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    mq.addEventListener ? mq.addEventListener("change", setMode) : mq.addListener(setMode);
-    setMode();
-  }
-
-
-  /* ------------------------------------------------ 4. titulares que se descubren palabra a palabra */
-  if (!reduce) {
-    document.querySelectorAll("[data-split]").forEach(el => {
-      const walk = node => {
-        [...node.childNodes].forEach(ch => {
-          if (ch.nodeType === 3) {
-            const frag = document.createDocumentFragment();
-            ch.textContent.split(/(\s+)/).forEach(part => {
-              if (!part) return;
-              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
-              const w = document.createElement("span"); w.className = "w";
-              const i = document.createElement("span"); i.textContent = part;
-              w.appendChild(i); frag.appendChild(w);
-            });
-            ch.replaceWith(frag);
-          } else if (ch.nodeType === 1 && ch.tagName !== "BR") walk(ch);
-        });
-      };
-      walk(el);
-      el.classList.add("split-reveal");
-      el.querySelectorAll(".w > span").forEach((s, k) => { s.style.transitionDelay = (k * 0.06).toFixed(2) + "s"; });
-      if (!el.hasAttribute("data-reveal")) el.setAttribute("data-reveal", "");
-    });
-  }
-
-  /* ------------------------------------------------ 5. resplandor dorado que sigue al ratón (zonas oscuras) */
-  if (!reduce && window.matchMedia("(pointer: fine)").matches) {
-    const glow = document.createElement("div");
-    glow.className = "cursor-glow";
-    document.body.appendChild(glow);
-    let gx = 0, gy = 0, raf = 0;
-    document.addEventListener("pointermove", e => {
-      gx = e.clientX; gy = e.clientY;
-      const dark = e.target.closest && e.target.closest(".night, .page-hero, .journey, .welcome, .creds, .site-footer, .marquee");
-      glow.classList.toggle("on", !!dark);
-      if (!raf) raf = requestAnimationFrame(() => { glow.style.transform = `translate3d(${gx}px,${gy}px,0)`; raf = 0; });
-    }, { passive: true });
-  }
-
-  /* ------------------------------------------------ 2. apariciones */
-  const revealables = document.querySelectorAll("[data-reveal]");
-  if ("IntersectionObserver" in window && !reduce) {
-    const io = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
-      });
-    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
-    revealables.forEach(el => io.observe(el));
-  } else {
-    revealables.forEach(el => el.classList.add("in"));
-  }
-
-  /* ------------------------------------------------ 3. contadores */
-  const counters = document.querySelectorAll("[data-count]");
-  if (counters.length && "IntersectionObserver" in window && !reduce) {
-    const co = new IntersectionObserver(entries => {
-      entries.forEach(en => {
-        if (!en.isIntersecting) return;
-        co.unobserve(en.target);
-        const el = en.target;
-        const end = Number(el.dataset.count);
-        const start = end > 1000 ? end - 40 : 0;
-        const prefix = el.dataset.prefix || "";
-        const t0 = performance.now();
-        const dur = 1600;
-        const step = now => {
-          const k = Math.min(1, (now - t0) / dur);
-          const v = Math.round(start + (end - start) * (1 - Math.pow(1 - k, 3)));
-          el.textContent = prefix + v;
-          if (k < 1) requestAnimationFrame(step);
-        };
-        requestAnimationFrame(step);
-      });
-    }, { threshold: 0.5 });
-    counters.forEach(c => co.observe(c));
-  }
 
   /* ------------------------------------------------ cabecera */
-  const header = document.querySelector(".site-header");
-  if (header) {
-    const onHead = () => header.classList.toggle("scrolled", window.scrollY > 20);
-    window.addEventListener("scroll", onHead, { passive: true });
-    onHead();
+  const header = $(".site-header");
+  const onScrollHeader = () => header && header.classList.toggle("scrolled", scrollY > 12);
+  addEventListener("scroll", onScrollHeader, { passive: true });
+  onScrollHeader();
+
+  /* ------------------------------------------------ 1. recorrido */
+  const journey = $("[data-journey]");
+  if (journey) {
+    const scene = $(".scene", journey);
+    const planes = $$("[data-plane]", journey);
+    const count = planes.length;
+    const intro = 0.85;
+    const duration = intro + count - 1;
+    const labels = planes.map(p => p.dataset.title);
+    const tabsBox = $(".chapter-tabs", journey);
+    tabsBox.innerHTML = labels.map((l, i) => `<button type="button" data-chapter="${i}" aria-pressed="false">${l}</button>`).join("");
+    const tabs = $$("button", tabsBox);
+    const status = $(".chapter-status", journey);
+    const fill = $(".journey-progress span", journey);
+    const hint = $(".scroll-hint", journey);
+    const prev = $('[data-step="-1"]', journey), next = $('[data-step="1"]', journey);
+    const small = matchMedia("(max-width: 900px), (max-height: 640px)");
+    let enhanced = false, active = -1, pending = false, start = 0, distance = 1, W = 1, H = 1;
+
+    const measure = () => {
+      start = journey.getBoundingClientRect().top + scrollY;
+      distance = Math.max(1, journey.offsetHeight - scene.offsetHeight);
+      W = scene.clientWidth; H = scene.clientHeight;
+    };
+    const cardSize = fold => {
+      const w = Math.min(1180, W * 0.86), h = Math.min(690, H - 250);
+      return { w: W + (w - W) * fold, h: H + (h - H) * fold };
+    };
+    const setActive = n => {
+      if (n === active) return;
+      active = n;
+      tabs.forEach((t, i) => t.setAttribute("aria-pressed", String(i === n)));
+      prev.disabled = n === 0; next.disabled = n === count - 1;
+      status.textContent = `${String(n + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")} · ${labels[n]}`;
+    };
+    const paint = () => {
+      pending = false;
+      if (!enhanced) return;
+      const fraction = clamp((scrollY - start) / distance);
+      const stage = fraction * duration;
+      const fold = smooth(stage / intro);
+      const progress = clamp(stage - intro, 0, count - 1);
+      const current = Math.min(count - 1, Math.floor(progress + 0.18));
+      setActive(current);
+      journey.classList.toggle("at-start", fold < 0.5);
+      const size = cardSize(1);
+      planes.forEach((plane, i) => {
+        const d = i - progress;
+        // la tarjeta actual retrocede; la siguiente sube desde abajo y se coloca encima
+        const y = d > 0 ? d * (H * 0.94) : d * 24;
+        const z = d < 0 ? d * 120 : 0;
+        const rx = d > 0 ? Math.min(d, 1) * 4 : 0;
+        const rz = d > 0 ? Math.min(d, 1) * -1.2 : 0;
+        const scale = d < 0 ? Math.max(0.86, 1 + d * 0.06) : 1;
+        const opacity = clamp(1 - Math.max(0, -d - 0.25) * 1.5);
+        plane.style.transform = `translate(-50%, -50%) translate3d(0, ${y}px, ${z}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${scale})`;
+        plane.style.opacity = opacity;
+        plane.style.visibility = Math.abs(d) < 1.4 && opacity > 0 ? "visible" : "hidden";
+        plane.style.zIndex = String(10 + i);
+        plane.inert = i !== current;
+        if (i === 0) {
+          const s = cardSize(fold);
+          plane.style.width = `${s.w}px`; plane.style.height = `${s.h}px`;
+          plane.style.top = `calc(50% - ${12 * fold}px)`;
+          plane.style.borderRadius = `${28 * fold}px`;
+          plane.style.borderColor = `rgba(67,57,45,${0.16 * fold})`;
+          plane.style.boxShadow = fold > 0.02 ? `0 30px 90px rgba(40,30,18,${0.22 * fold})` : "none";
+        } else {
+          plane.style.width = `${size.w}px`; plane.style.height = `${size.h}px`;
+        }
+      });
+      fill.style.transform = `scaleX(${fraction})`;
+      hint.textContent = progress > count - 1.3 ? "Sigue descubriendo a Jose ↓" : "Desliza para descubrir ↓";
+    };
+    const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(paint); } };
+    const configure = () => {
+      enhanced = !reduce.matches && !small.matches;
+      journey.classList.toggle("is-3d", enhanced);
+      planes.forEach(p => { p.style.cssText = ""; p.inert = false; });
+      active = -1;
+      measure();
+      if (enhanced) schedule(); else journey.classList.remove("at-start");
+    };
+    const goTo = i => {
+      i = clamp(i, 0, count - 1);
+      const behavior = reduce.matches ? "auto" : "smooth";
+      if (enhanced) { measure(); scrollTo({ top: start + (i <= 0 ? 0 : (intro + i) / duration) * distance + 2, behavior }); }
+      else planes[i].scrollIntoView({ block: "start", behavior });
+    };
+    journey.addEventListener("click", e => {
+      const b = e.target.closest("[data-chapter]");
+      if (b) goTo(Number(b.dataset.chapter));
+      const s = e.target.closest("[data-step]");
+      if (s) goTo(active + Number(s.dataset.step));
+    });
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", () => { measure(); schedule(); }, { passive: true });
+    reduce.addEventListener("change", configure);
+    small.addEventListener("change", configure);
+    configure();
+    if (document.fonts) document.fonts.ready.then(() => { measure(); schedule(); });
+    addEventListener("load", () => { measure(); schedule(); });
   }
-}
+
+  /* ------------------------------------------------ 2. ventanas de detalle */
+  const SERVICES = {
+    domicilio: ["Entrenamiento a domicilio", "Entrena en casa con el mismo acompañamiento personal que en el estudio. Habla con Jose sobre tu espacio, tus horarios y la zona en la que vives."],
+    online: ["Entrenamiento online", "Sesiones por videoconferencia para cuando viajas o prefieres entrenar a distancia. Cuéntale a Jose tus objetivos y organizaréis juntos el seguimiento."],
+    express: ["Entrenamiento Express", "Para agendas muy apretadas. Habla con Jose sobre el tiempo del que dispones y el objetivo que quieres trabajar."],
+    fit: ["Entrenamiento Fit", "Consulta con Jose el contenido del programa y cómo encaja con tu entrenamiento."],
+    electro: ["Electrofitness", "Entrenamiento con electroestimulación (EMS). Consulta con Jose si esta modalidad es adecuada para ti."],
+  };
+  const WA = "https://wa.me/34666517224";
+  // enlaces internos tomados del menú o del pie (así funcionan también en la vista previa)
+  const link = slug => { const a = $(`a[href*="${slug}"]`); return a ? a.getAttribute("href") : `/${slug}/`; };
+  const tour = document.body.dataset.tour || "";
+  const dialog = $("#detail-dialog");
+  if (dialog) {
+    const body = $("#dialog-body", dialog), title = $("#dialog-title", dialog), kicker = $("#dialog-kicker", dialog);
+    let back = null;
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const open = (t, k) => {
+      if (!dialog.open) back = document.activeElement;
+      title.textContent = t; kicker.textContent = k; body.replaceChildren();
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+    const service = key => {
+      const s = SERVICES[key]; if (!s) return;
+      open(s[0], "Modalidades de entrenamiento");
+      body.innerHTML = `<p class="lead">${esc(s[1])}</p><div class="actions"><a class="pill warm" href="${WA}" rel="noopener">Consultar con Jose ↗</a></div><p class="modal-note">Consulta el formato y la disponibilidad con Jose.</p>`;
+    };
+    const detail = name => {
+      if (name === "cv") {
+        open("El currículum de Jose Cano", "Trayectoria completa");
+        const src = $("#cv-content");
+        if (src) {
+          const copy = src.cloneNode(true);
+          copy.removeAttribute("id");
+          $$("[id]", copy).forEach(el => el.removeAttribute("id"));
+          $$("[data-reveal]", copy).forEach(el => { el.removeAttribute("data-reveal"); el.classList.remove("in"); });
+          const d = $("details", copy); if (d) d.open = true;
+          body.append(copy);
+        } else body.innerHTML = `<p><a class="pill" href="${link("palmares")}">Ver el palmarés ↗</a></p>`;
+      } else if (name === "tour") {
+        open("Entra en FITROOM", "Visita virtual / 360°");
+        body.innerHTML = `<iframe class="tour-frame" title="Recorrido 360° por el interior de FITROOM (Google Maps)" src="https://www.google.com/maps/embed?pb=!4v1733300000000!6m8!1m7!1sCAoSF0NJSE0wb2dLRUlDQWdJQ2FncnlmekFF!2m2!1d40.4207!2d-3.6862!3f345!4f-5!5f0.78" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe><a class="text-link" href="${esc(tour)}" target="_blank" rel="noopener">Abrir el recorrido en Google Maps ↗</a>`;
+      } else if (name === "training") {
+        open("El entrenamiento, a tu medida", "FITROOM y otras modalidades");
+        body.innerHTML = `<p class="lead">En FITROOM o donde te venga mejor. Hablemos de tu entrenamiento.</p><div class="modal-services"><button type="button" data-go="${link("entrenamiento-personal")}"><span>Entrenamiento personal en FITROOM</span><span>↗</span></button>${Object.entries(SERVICES).map(([k, s]) => `<button type="button" data-service="${k}"><span>${esc(s[0])}</span><span>↗</span></button>`).join("")}</div>`;
+      } else if (name === "video") {
+        open("Visitamos a Jose Cano", "Reportaje");
+        body.innerHTML = `<iframe class="tour-frame" title="Reportaje: visitamos a José Cano (YouTube)" src="https://www.youtube-nocookie.com/embed/p24iYBa_FBg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><a class="text-link" href="${link("prensa")}">Más entrevistas y reportajes ↗</a>`;
+      }
+    };
+    document.addEventListener("click", e => {
+      const go = e.target.closest("[data-go]");
+      if (go) { location.href = go.dataset.go; return; }
+      const t = e.target.closest("[data-open],[data-service]");
+      if (!t) return;
+      e.preventDefault();
+      if (t.dataset.open) detail(t.dataset.open);
+      if (t.dataset.service) service(t.dataset.service);
+    });
+    $(".dialog-close", dialog).addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => { body.replaceChildren(); if (back && back.isConnected) back.focus({ preventScroll: true }); });
+  }
+
+  /* ------------------------------------------------ 3. apariciones */
+  const items = $$("[data-reveal]");
+  if ("IntersectionObserver" in window && !reduce.matches) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    items.forEach(el => io.observe(el));
+  } else items.forEach(el => el.classList.add("in"));
+
+  /* ------------------------------------------------ 4. formulario → WhatsApp */
+  $$("form[data-whatsapp]").forEach(form => form.addEventListener("submit", e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const text = `Hola Jose, soy ${f.get("nombre")}. ${f.get("mensaje")} (Modalidad: ${f.get("modalidad")})`;
+    window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  }));
+})();

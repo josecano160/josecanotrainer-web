@@ -30,15 +30,26 @@ TODAY = dt.date.today().isoformat()
 
 NAV = [
     ("/jose-cano/", "Jose Cano"),
+    ("/#estudio", "FITROOM"),
     ("/entrenamiento-personal/", "Entrenamiento"),
+    ("/blog/", "Blog"),
+    ("/contacto/", "Contacto"),
+]
+FOOTER_NAV = [
+    ("/jose-cano/", "Jose Cano"),
+    ("/palmares/", "Palmarés"),
+    ("/entrenamiento-personal/", "Entrenamiento personal"),
     ("/nutricion/", "Nutrición"),
     ("/bioimpedancia/", "Bioimpedancia"),
     ("/presoterapia/", "Presoterapia"),
     ("/prensa/", "Prensa"),
+    ("/libro-esos-malditos-5-kilos/", "Libro"),
+    ("/blog/", "Blog"),
     ("/contacto/", "Contacto"),
 ]
-FOOTER_NAV = NAV[:1] + [("/palmares/", "Palmarés")] + NAV[1:6] + [
-    ("/libro-esos-malditos-5-kilos/", "Libro")] + NAV[6:]
+ARTICLES = json.loads((SRC / "blog" / "articulos.json").read_text(encoding="utf-8"))
+MONTHS = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto",
+          "septiembre", "octubre", "noviembre", "diciembre"]
 LEGAL = [
     ("/aviso-legal/", "Aviso legal"),
     ("/privacidad/", "Privacidad"),
@@ -216,13 +227,30 @@ def page_schema(page):
         webpage["about"] = {"@id": business_id()}
     graph.append(webpage)
     if page["path"] != "/":
+        crumbs = [("Inicio", BASE + "/")]
+        if page.get("parent"):
+            crumbs.append((page["parent"][1], BASE + page["parent"][0]))
+        crumbs.append((page.get("breadcrumb", page["title"]), url))
         graph.append({
             "@type": "BreadcrumbList",
             "itemListElement": [
-                {"@type": "ListItem", "position": 1, "name": "Inicio", "item": BASE + "/"},
-                {"@type": "ListItem", "position": 2,
-                 "name": page.get("breadcrumb", page["title"]), "item": url},
-            ],
+                {"@type": "ListItem", "position": i + 1, "name": n, "item": u}
+                for i, (n, u) in enumerate(crumbs)],
+        })
+    if page.get("article"):
+        a = page["article"]
+        graph.append({
+            "@type": "BlogPosting",
+            "@id": url + "#articulo",
+            "headline": a["title"],
+            "description": a["description"],
+            "datePublished": a["date"],
+            "dateModified": a["date"],
+            "image": BASE + "/img/fotos/" + a["image"],
+            "author": {"@id": person_id()},
+            "publisher": {"@id": business_id()},
+            "mainEntityOfPage": {"@id": url + "#pagina"},
+            "inLanguage": "es",
         })
     if page.get("schema") == "book":
         graph.append(book_node())
@@ -233,17 +261,6 @@ def page_schema(page):
     return json.dumps(data, ensure_ascii=False, indent=1).replace("</", "<\\/")
 
 
-INTRO = """<div class="intro" aria-hidden="true">
-  <svg class="intro-mark" viewBox="0 0 512 160" fill="none" stroke="currentColor" stroke-width="3">
-    <rect x="136" y="65" width="240" height="30" rx="6"/>
-    <rect x="102" y="5" width="34" height="150" rx="5"/><rect x="376" y="5" width="34" height="150" rx="5"/>
-    <rect x="70" y="28" width="26" height="104" rx="5"/><rect x="416" y="28" width="26" height="104" rx="5"/>
-    <rect x="44" y="57" width="20" height="46" rx="5"/><rect x="448" y="57" width="20" height="46" rx="5"/>
-  </svg>
-  <p class="intro-word">FITROOM</p>
-  <p class="intro-by">by <em>Jose Cano</em></p>
-  <p class="intro-place">Barrio de Salamanca · Madrid</p>
-</div>"""
 
 # ---------------------------------------------------------------- plantilla
 def header(current):
@@ -253,9 +270,9 @@ def header(current):
         for href, label in NAV)
     wa = SITE["business"]["whatsapp"]
     return f'''<header class="site-header">
-  <div class="wrap header-inner">
+  <div class="header-inner">
     <a class="brand" href="/" aria-label="FITROOM by Jose Cano, Barrio de Salamanca. Inicio">
-      <img src="/img/logo/fitroom-insignia-circulo.svg" alt="FITROOM by Jose Cano" width="58" height="58">
+      <img src="/img/logo/fitroom-insignia-circulo.svg" alt="FITROOM by Jose Cano" width="54" height="54">
       <span class="brand-place">Barrio de Salamanca</span>
     </a>
     <nav class="main-nav" aria-label="Principal">
@@ -263,7 +280,7 @@ def header(current):
       <label for="menu-toggle" class="menu-button"><span></span><span></span><span></span></label>
       <ul>{links}</ul>
     </nav>
-    <a class="header-cta" href="https://wa.me/{wa}" rel="noopener">Reserva tu sesión</a>
+    <a class="header-cta" href="https://wa.me/{wa}" rel="noopener">Hablemos ↗</a>
   </div>
 </header>'''
 
@@ -334,7 +351,7 @@ def render(page):
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#0e0d0c">
+<meta name="theme-color" content="#f5f0e8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -342,22 +359,96 @@ def render(page):
 <link rel="preload" href="/fonts/jost.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="/assets/style.css">
 <script src="/assets/site.js" defer></script>
-<script>try{{if(sessionStorage.getItem("fr-intro"))document.documentElement.classList.add("no-intro");sessionStorage.setItem("fr-intro","1")}}catch(e){{}}</script>
 <script type="application/ld+json">
 {page_schema(page)}
 </script>
 </head>
-<body class="page-{page["src"].replace(".html", "")}{" has-intro" if path == "/" else ""}">
-{INTRO if path == "/" else ""}<a class="skip" href="#contenido">Saltar al contenido</a>
+<body class="page-{page["src"].replace(".html", "")}" data-tour="{html.escape(SITE["business"]["tour_360"])}">
+<a class="skip" href="#contenido">Saltar al contenido</a>
 {header(path)}
 <main id="contenido">
-{page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"]))}
+{page["body"].strip().replace("{{tour_360}}", html.escape(SITE["business"]["tour_360"])).replace("{{blog_cards}}", blog_cards(ARTICLES[:3]))}
 </main>
 {footer()}
+<dialog class="detail" id="detail-dialog" aria-labelledby="dialog-title"><button class="dialog-close" type="button" aria-label="Cerrar">✕</button><div class="dialog-inner"><p class="eyebrow" id="dialog-kicker"></p><h2 id="dialog-title"></h2><div id="dialog-body"></div></div></dialog>
 </body>
 </html>
 '''
     return localize_links(doc, path)
+
+
+# ---------------------------------------------------------------- blog
+def fecha(iso):
+    y, m, d = iso.split("-")
+    return f"{int(d)} de {MONTHS[int(m) - 1]} de {y}"
+
+
+def blog_cards(articles):
+    cards = "".join(
+        f'''<a class="blog-card" href="/blog/{a["slug"]}/" data-reveal>
+        <img src="/img/fotos/{a["image"]}" alt="" loading="lazy">
+        <div><span class="eyebrow">{html.escape(a["category"])}</span><h3>{html.escape(a["title"])}</h3>
+        <p>{html.escape(a["description"])}</p><span class="read">Leer artículo ↗</span></div></a>'''
+        for a in articles)
+    return f'<div class="blog-grid">{cards}</div>'
+
+
+def blog_pages():
+    index_body = f'''<section class="page-hero">
+  <div class="wrap">
+    <p class="eyebrow">Artículos</p>
+    <h1>El blog <span class="accent">de Jose.</span></h1>
+    <p class="lead">Entrenamiento, nutrición y hábitos, contados por Jose Cano desde su estudio del Barrio de Salamanca.</p>
+  </div>
+</section>
+<section class="section"><div class="wrap">{blog_cards(ARTICLES)}</div></section>'''
+    pages = [{"title": "Blog de Jose Cano: entrenamiento, nutrición y hábitos | FITROOM",
+              "description": "Artículos de Jose Cano, entrenador personal en el Barrio de Salamanca: entrenamiento personalizado, fitness en Madrid, nutrición y hábitos saludables.",
+              "path": "/blog/", "breadcrumb": "Blog", "schema_type": "CollectionPage",
+              "priority": "0.6", "body": index_body, "src": "blog.html"}]
+    for a in ARTICLES:
+        parts, in_list = [], False
+        for tag, text in a["blocks"]:
+            t = html.escape(text)
+            if tag == "li":
+                if not in_list:
+                    parts.append("<ul>"); in_list = True
+                parts.append(f"<li>{t}</li>")
+                continue
+            if in_list:
+                parts.append("</ul>"); in_list = False
+            parts.append(f"<{tag}>{t}</{tag}>")
+        if in_list:
+            parts.append("</ul>")
+        note = ('<p class="note">Este artículo es una opinión de Jose basada en su experiencia y no sustituye '
+                'al consejo de un médico o nutricionista. Consulta con tu médico antes de cambiar tu alimentación.</p>'
+                if a.get("health_note") else "")
+        body = f'''<section class="article-hero page-hero">
+  <div class="wrap">
+    <p class="eyebrow"><a href="/blog/">El blog de Jose</a> · {html.escape(a["category"])}</p>
+    <h1>{html.escape(a["title"])}</h1>
+    <p class="article-meta">Jose Cano · {fecha(a["date"])}</p>
+  </div>
+</section>
+<section class="section-tight">
+  <div class="wrap">
+    <figure class="article-cover"><img src="/img/fotos/{a["image"]}" alt="" width="1200" height="700"></figure>
+    <article class="article-body">
+      {"".join(parts)}
+      {note}
+      <div class="article-cta">
+        <h2>¿Entrenamos juntos?</h2>
+        <p>Cuéntale a Jose tu objetivo y te propondrá un plan a tu medida en FITROOM, en el Barrio de Salamanca.</p>
+        <div class="actions"><a class="pill warm" href="https://wa.me/{SITE["business"]["whatsapp"]}" rel="noopener">Habla con Jose ↗</a><a class="text-link" href="/blog/">Más artículos ↗</a></div>
+      </div>
+    </article>
+  </div>
+</section>'''
+        pages.append({"title": f'{a["title"]} | Blog de Jose Cano', "description": a["description"],
+                      "path": f'/blog/{a["slug"]}/', "breadcrumb": a["title"], "parent": ("/blog/", "Blog"),
+                      "schema_type": "WebPage", "priority": "0.5", "body": body, "src": "articulo.html",
+                      "article": a})
+    return pages
 
 
 # ---------------------------------------------------------------- archivos extra
@@ -406,7 +497,7 @@ def main():
     if OUT.exists():
         shutil.rmtree(OUT)
     shutil.copytree(SRC / "static", OUT)
-    pages = [parse_page(p) for p in sorted((SRC / "pages").glob("*.html"))]
+    pages = [parse_page(p) for p in sorted((SRC / "pages").glob("*.html"))] + blog_pages()
     seen = set()
     for page in pages:
         if page["path"] in seen:
