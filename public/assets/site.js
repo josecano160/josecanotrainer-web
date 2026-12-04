@@ -1,0 +1,274 @@
+/* FITROOM by Jose Cano — efectos de la web (sin dependencias).
+   1. Recorrido de la portada (versión «Perla»): las tarjetas suben desde abajo
+      y se apilan sobre la anterior, que retrocede suavemente.
+   2. Ventanas de detalle: currículum, visita 360°, modalidades y reportaje.
+   3. Apariciones suaves al hacer scroll y cabecera con fondo al bajar.
+   4. Formulario de contacto que prepara el mensaje de WhatsApp.
+   Todo respeta prefers-reduced-motion. Sin JavaScript la web se lee entera. */
+(() => {
+  "use strict";
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
+  const clamp = (n, a = 0, b = 1) => Math.max(a, Math.min(b, n));
+  const smooth = n => { n = clamp(n); return n * n * (3 - 2 * n); };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+  document.documentElement.classList.add("js");
+
+  /* ------------------------------------------------ cabecera */
+  const header = $(".site-header");
+  const onScrollHeader = () => header && header.classList.toggle("scrolled", scrollY > 12);
+  addEventListener("scroll", onScrollHeader, { passive: true });
+  onScrollHeader();
+
+  /* ------------------------------------------------ 1. recorrido */
+  const journey = $("[data-journey]");
+  if (journey) {
+    const scene = $(".scene", journey);
+    const planes = $$("[data-plane]", journey);
+    const count = planes.length;
+    const intro = 0.85;
+    const duration = intro + count - 1;
+    const labels = planes.map(p => p.dataset.title);
+    const tabsBox = $(".chapter-tabs", journey);
+    tabsBox.innerHTML = labels.map((l, i) => `<button type="button" data-chapter="${i}" aria-pressed="false">${l}</button>`).join("");
+    const tabs = $$("button", tabsBox);
+    const status = $(".chapter-status", journey);
+    const fill = $(".journey-progress span", journey);
+    const hint = $(".scroll-hint", journey);
+    const prev = $('[data-step="-1"]', journey), next = $('[data-step="1"]', journey);
+    const small = matchMedia("(max-width: 760px), (max-height: 500px)");
+    let enhanced = false, active = -1, pending = false, start = 0, distance = 1, W = 1, H = 1;
+
+    const measure = () => {
+      start = journey.getBoundingClientRect().top + scrollY;
+      distance = Math.max(1, journey.offsetHeight - scene.offsetHeight);
+      W = scene.clientWidth; H = scene.clientHeight;
+    };
+    const cardSize = fold => {
+      const w = Math.min(1180, W * (W < 1000 ? 0.92 : 0.86)), h = Math.min(690, H - (H < 760 ? 170 : 250));
+      return { w: W + (w - W) * fold, h: H + (h - H) * fold };
+    };
+    const setActive = n => {
+      if (n === active) return;
+      active = n;
+      tabs.forEach((t, i) => t.setAttribute("aria-pressed", String(i === n)));
+      prev.disabled = n === 0; next.disabled = n === count - 1;
+      status.textContent = `${String(n + 1).padStart(2, "0")} / ${String(count).padStart(2, "0")} · ${labels[n]}`;
+    };
+    const paint = () => {
+      pending = false;
+      if (!enhanced) return;
+      const fraction = clamp((scrollY - start) / distance);
+      const stage = fraction * duration;
+      const fold = smooth(stage / intro);
+      const progress = clamp(stage - intro, 0, count - 1);
+      const current = Math.min(count - 1, Math.floor(progress + 0.18));
+      setActive(current);
+      journey.classList.toggle("at-start", fold < 0.5);
+      const size = cardSize(1);
+      const off = H < 760 ? 11 : -12;
+      planes.forEach((plane, i) => {
+        const d = i - progress;
+        // la tarjeta actual retrocede; la siguiente sube desde abajo y se coloca encima
+        const y = d > 0 ? d * (H * 0.94) : d * 24;
+        const z = d < 0 ? d * 120 : 0;
+        const rx = d > 0 ? Math.min(d, 1) * 4 : 0;
+        const rz = d > 0 ? Math.min(d, 1) * -1.2 : 0;
+        const scale = d < 0 ? Math.max(0.86, 1 + d * 0.06) : 1;
+        const opacity = clamp(1 - Math.max(0, -d - 0.25) * 1.5);
+        plane.style.transform = `translate(-50%, -50%) translate3d(0, ${y}px, ${z}px) rotateX(${rx}deg) rotateZ(${rz}deg) scale(${scale})`;
+        plane.style.opacity = opacity;
+        plane.style.visibility = Math.abs(d) < 1.4 && opacity > 0 ? "visible" : "hidden";
+        plane.style.zIndex = String(10 + i);
+        plane.inert = i !== current;
+        if (i === 0) {
+          const s = cardSize(fold);
+          plane.style.width = `${s.w}px`; plane.style.height = `${s.h}px`;
+          plane.style.top = `calc(50% + ${off * fold}px)`;
+          plane.style.borderRadius = `${28 * fold}px`;
+          plane.style.borderColor = `rgba(67,57,45,${0.16 * fold})`;
+          plane.style.boxShadow = fold > 0.02 ? `0 30px 90px rgba(40,30,18,${0.22 * fold})` : "none";
+        } else {
+          plane.style.width = `${size.w}px`; plane.style.height = `${size.h}px`;
+          plane.style.top = `calc(50% + ${off}px)`;
+        }
+      });
+      fill.style.transform = `scaleX(${fraction})`;
+      hint.textContent = progress > count - 1.3 ? "Sigue descubriendo a Jose ↓" : "Desliza para descubrir ↓";
+    };
+    const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(paint); } };
+    const configure = () => {
+      enhanced = !reduce.matches && !small.matches;
+      journey.classList.toggle("is-3d", enhanced);
+      planes.forEach(p => { p.style.cssText = ""; p.inert = false; });
+      active = -1;
+      measure();
+      if (enhanced) schedule(); else journey.classList.remove("at-start");
+    };
+    const goTo = i => {
+      i = clamp(i, 0, count - 1);
+      const behavior = reduce.matches ? "auto" : "smooth";
+      if (enhanced) { measure(); scrollTo({ top: start + (i <= 0 ? 0 : (intro + i) / duration) * distance + 2, behavior }); }
+      else planes[i].scrollIntoView({ block: "start", behavior });
+    };
+    journey.addEventListener("click", e => {
+      const b = e.target.closest("[data-chapter]");
+      if (b) goTo(Number(b.dataset.chapter));
+      const s = e.target.closest("[data-step]");
+      if (s) goTo(active + Number(s.dataset.step));
+    });
+    addEventListener("scroll", schedule, { passive: true });
+    addEventListener("resize", () => { measure(); schedule(); }, { passive: true });
+    reduce.addEventListener("change", configure);
+    small.addEventListener("change", configure);
+    configure();
+    if (document.fonts) document.fonts.ready.then(() => { measure(); schedule(); });
+    addEventListener("load", () => { measure(); schedule(); });
+  }
+
+  /* ------------------------------------------------ 2. ventanas de detalle */
+  const SERVICES = {
+    domicilio: ["Entrenamiento a domicilio", "Entrena en casa con el mismo acompañamiento personal que en el estudio. Habla con Jose sobre tu espacio, tus horarios y la zona en la que vives."],
+    online: ["Entrenamiento online", "Sesiones por videoconferencia para cuando viajas o prefieres entrenar a distancia. Cuéntale a Jose tus objetivos y organizaréis juntos el seguimiento."],
+    express: ["Entrenamiento Express", "Para agendas muy apretadas. Habla con Jose sobre el tiempo del que dispones y el objetivo que quieres trabajar."],
+    fit: ["Entrenamiento Fit", "Consulta con Jose el contenido del programa y cómo encaja con tu entrenamiento."],
+    electro: ["Electrofitness", "Entrenamiento con electroestimulación (EMS). Consulta con Jose si esta modalidad es adecuada para ti."],
+  };
+  const WA = "https://wa.me/34666517224";
+  // enlaces internos tomados del menú o del pie (así funcionan también en la vista previa)
+  const link = slug => { const a = $(`a[href*="${slug}"]`); return a ? a.getAttribute("href") : `/${slug}/`; };
+  const tour = document.body.dataset.tour || "";
+  const panoSrc = () => { const i = $('img[src*="estudio-fitroom-panoramica"]'); return i ? i.getAttribute("src").replace("estudio-fitroom-panoramica", "fitroom-360") : "/img/fotos/fitroom-360.webp"; };
+
+  /* visor 360° propio (WebGL): la foto esférica del estudio, sin depender de Google */
+  function mountPano(box, src) {
+    const canvas = $("canvas", box);
+    const gl = canvas.getContext("webgl", { antialias: true });
+    const img = new Image();
+    let yaw = -0.63, pitch = -0.08, fov = 1.45, auto = true, raf = 0, ready = false;
+    if (!gl) { box.classList.add("pano-flat"); box.innerHTML = `<div class="pano-scroll"><img src="${src}" alt="Vista panorámica de FITROOM"></div>`; return; }
+    const vs = "attribute vec2 p;varying vec2 v;void main(){v=p;gl_Position=vec4(p,0.,1.);}";
+    const fs = "precision highp float;varying vec2 v;uniform sampler2D t;uniform float yaw,pitch,tf,asp;" +
+      "void main(){vec3 d=normalize(vec3(v.x*tf*asp,v.y*tf,1.));float cp=cos(pitch),sp=sin(pitch);d=vec3(d.x,d.y*cp+d.z*sp,-d.y*sp+d.z*cp);" +
+      "float cy=cos(yaw),sy=sin(yaw);d=vec3(d.x*cy+d.z*sy,d.y,-d.x*sy+d.z*cy);" +
+      "float lon=atan(d.x,d.z),lat=asin(clamp(d.y,-1.,1.));vec2 uv=vec2(fract(lon/6.2831853+.5),.5-lat/3.1415927);gl_FragColor=texture2D(t,uv);}";
+    const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+    gl.linkProgram(prog); gl.useProgram(prog);
+    const buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    const u = n => gl.getUniformLocation(prog, n);
+    const draw = () => {
+      raf = 0;
+      if (!ready || !box.isConnected) return;
+      const dpr = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, h = canvas.clientHeight;
+      if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) { canvas.width = Math.round(w * dpr); canvas.height = Math.round(h * dpr); }
+      gl.viewport(0, 0, canvas.width, canvas.height);
+      gl.uniform1f(u("yaw"), yaw); gl.uniform1f(u("pitch"), pitch);
+      gl.uniform1f(u("tf"), Math.tan(fov / 2) * 0.6); gl.uniform1f(u("asp"), w / h);
+      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      if (auto && !reduce.matches) { yaw += 0.0012; req(); }
+    };
+    const req = () => { if (!raf) raf = requestAnimationFrame(draw); };
+    img.onload = () => {
+      const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+      ready = true; box.classList.add("ready"); req();
+    };
+    img.src = src;
+    let drag = null;
+    canvas.addEventListener("pointerdown", e => { drag = { x: e.clientX, y: e.clientY, yaw, pitch }; auto = false; canvas.setPointerCapture(e.pointerId); });
+    canvas.addEventListener("pointermove", e => {
+      if (!drag) return;
+      const k = fov / canvas.clientHeight;
+      yaw = drag.yaw - (e.clientX - drag.x) * k; pitch = Math.max(-1.3, Math.min(1.3, drag.pitch + (e.clientY - drag.y) * k)); req();
+    });
+    const end = () => { drag = null; };
+    canvas.addEventListener("pointerup", end); canvas.addEventListener("pointercancel", end);
+    canvas.addEventListener("wheel", e => { e.preventDefault(); auto = false; fov = Math.max(0.6, Math.min(1.9, fov + e.deltaY * 0.0012)); req(); }, { passive: false });
+    canvas.tabIndex = 0;
+    canvas.addEventListener("keydown", e => {
+      const m = { ArrowLeft: [-.1, 0], ArrowRight: [.1, 0], ArrowUp: [0, .08], ArrowDown: [0, -.08] }[e.key];
+      if (m) { e.preventDefault(); auto = false; yaw += m[0]; pitch = Math.max(-1.3, Math.min(1.3, pitch + m[1])); req(); }
+    });
+    addEventListener("resize", req);
+  }
+
+  const dialog = $("#detail-dialog");
+  if (dialog) {
+    const body = $("#dialog-body", dialog), title = $("#dialog-title", dialog), kicker = $("#dialog-kicker", dialog);
+    let back = null;
+    const esc = t => String(t).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const open = (t, k) => {
+      if (!dialog.open) back = document.activeElement;
+      title.textContent = t; kicker.textContent = k; body.replaceChildren();
+      if (!dialog.open) dialog.showModal();
+      dialog.scrollTop = 0;
+    };
+    const service = key => {
+      const s = SERVICES[key]; if (!s) return;
+      open(s[0], "Modalidades de entrenamiento");
+      body.innerHTML = `<p class="lead">${esc(s[1])}</p><div class="actions"><a class="pill warm" href="${WA}" rel="noopener">Consultar con Jose ↗</a></div><p class="modal-note">Consulta el formato y la disponibilidad con Jose.</p>`;
+    };
+    const detail = name => {
+      if (name === "cv") {
+        open("El currículum de Jose Cano", "Trayectoria completa");
+        const src = $("#cv-content");
+        if (src) {
+          const copy = src.cloneNode(true);
+          copy.removeAttribute("id");
+          $$("[id]", copy).forEach(el => el.removeAttribute("id"));
+          $$("[data-reveal]", copy).forEach(el => { el.removeAttribute("data-reveal"); el.classList.remove("in"); });
+          const d = $("details", copy); if (d) d.open = true;
+          body.append(copy);
+        } else body.innerHTML = `<p><a class="pill" href="${link("palmares")}">Ver el palmarés ↗</a></p>`;
+      } else if (name === "tour") {
+        open("Entra en FITROOM", "Visita virtual / 360°");
+        body.innerHTML = `<div class="pano-viewer"><canvas aria-label="Visita 360° del estudio FITROOM: arrastra para mirar alrededor"></canvas><p class="pano-hint">Arrastra para mirar alrededor · rueda o pellizca para acercar</p></div><a class="text-link" href="${esc(tour)}" target="_blank" rel="noopener">Ver también en Google Maps ↗</a>`;
+        mountPano($(".pano-viewer", body), panoSrc());
+      } else if (name === "training") {
+        open("El entrenamiento, a tu medida", "FITROOM y otras modalidades");
+        body.innerHTML = `<p class="lead">En FITROOM o donde te venga mejor. Hablemos de tu entrenamiento.</p><div class="modal-services"><button type="button" data-go="${link("entrenamiento-personal")}"><span>Entrenamiento personal en FITROOM</span><span>↗</span></button>${Object.entries(SERVICES).map(([k, s]) => `<button type="button" data-service="${k}"><span>${esc(s[0])}</span><span>↗</span></button>`).join("")}</div>`;
+      } else if (name === "video") {
+        open("Visitamos a Jose Cano", "Reportaje");
+        body.innerHTML = `<iframe class="tour-frame" title="Reportaje: visitamos a José Cano (YouTube)" src="https://www.youtube-nocookie.com/embed/p24iYBa_FBg?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe><a class="text-link" href="${link("prensa")}">Más entrevistas y reportajes ↗</a>`;
+      }
+    };
+    document.addEventListener("click", e => {
+      const go = e.target.closest("[data-go]");
+      if (go) { location.href = go.dataset.go; return; }
+      const t = e.target.closest("[data-open],[data-service]");
+      if (!t) return;
+      e.preventDefault();
+      if (t.dataset.open) detail(t.dataset.open);
+      if (t.dataset.service) service(t.dataset.service);
+    });
+    $(".dialog-close", dialog).addEventListener("click", () => dialog.close());
+    dialog.addEventListener("click", e => { if (e.target === dialog) dialog.close(); });
+    dialog.addEventListener("close", () => { body.replaceChildren(); if (back && back.isConnected) back.focus({ preventScroll: true }); });
+  }
+
+  /* ------------------------------------------------ 3. apariciones */
+  const items = $$("[data-reveal]");
+  if ("IntersectionObserver" in window && !reduce.matches) {
+    const io = new IntersectionObserver(entries => entries.forEach(en => {
+      if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.08 });
+    items.forEach(el => io.observe(el));
+  } else items.forEach(el => el.classList.add("in"));
+
+  /* ------------------------------------------------ 4. formulario → WhatsApp */
+  $$("form[data-whatsapp]").forEach(form => form.addEventListener("submit", e => {
+    e.preventDefault();
+    const f = new FormData(form);
+    const text = `Hola Jose, soy ${f.get("nombre")}. ${f.get("mensaje")} (Modalidad: ${f.get("modalidad")})`;
+    window.open(`https://wa.me/${form.dataset.whatsapp}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+  }));
+})();
