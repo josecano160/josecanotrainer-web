@@ -36,7 +36,8 @@
     const fill = $(".journey-progress span", journey);
     const hint = $(".scroll-hint", journey);
     const prev = $('[data-step="-1"]', journey), next = $('[data-step="1"]', journey);
-    const small = matchMedia("(max-width: 760px), (max-height: 500px)");
+    const small = matchMedia("(max-height: 500px)"); // móvil en horizontal: tarjetas apiladas
+    const phone = matchMedia("(max-width: 760px)");   // móvil en vertical: recorrido adaptado
     let enhanced = false, active = -1, pending = false, start = 0, distance = 1, W = 1, H = 1;
 
     const measure = () => {
@@ -44,8 +45,13 @@
       distance = Math.max(1, journey.offsetHeight - scene.offsetHeight);
       W = scene.clientWidth; H = scene.clientHeight;
     };
+    // en el móvil la tarjeta ocupa el hueco entre la cabecera y la barra de capítulos
+    const DOCK = 72;
+    const headerH = () => (header ? header.offsetHeight : 70);
+    const offset = () => phone.matches ? (headerH() + 6 - DOCK) / 2 : (H < 760 ? 11 : -12);
     const cardSize = fold => {
-      const w = Math.min(1180, W * (W < 1000 ? 0.92 : 0.86)), h = Math.min(690, H - (H < 760 ? 170 : 250));
+      const w = phone.matches ? W - 20 : Math.min(1180, W * (W < 1000 ? 0.92 : 0.86));
+      const h = phone.matches ? H - headerH() - 6 - DOCK : Math.min(690, H - (H < 760 ? 170 : 250));
       return { w: W + (w - W) * fold, h: H + (h - H) * fold };
     };
     const setActive = n => {
@@ -66,7 +72,7 @@
       setActive(current);
       journey.classList.toggle("at-start", fold < 0.5);
       const size = cardSize(1);
-      const off = H < 760 ? 11 : -12;
+      const off = offset();
       planes.forEach((plane, i) => {
         const d = i - progress;
         // la tarjeta actual retrocede; la siguiente sube desde abajo y se coloca encima
@@ -85,7 +91,9 @@
           const s = cardSize(fold);
           plane.style.width = `${s.w}px`; plane.style.height = `${s.h}px`;
           plane.style.top = `calc(50% + ${off * fold}px)`;
-          plane.style.borderRadius = `${28 * fold}px`;
+          // en el móvil, el texto de la portada no queda debajo de la cabecera mientras ocupa toda la pantalla
+          plane.style.setProperty("--lift", phone.matches ? `${(1 - fold) * headerH()}px` : "0px");
+          plane.style.borderRadius = `${(phone.matches ? 22 : 28) * fold}px`;
           plane.style.borderColor = `rgba(67,57,45,${0.16 * fold})`;
           plane.style.boxShadow = fold > 0.02 ? `0 30px 90px rgba(40,30,18,${0.22 * fold})` : "none";
         } else {
@@ -121,6 +129,7 @@
     addEventListener("resize", () => { measure(); schedule(); }, { passive: true });
     reduce.addEventListener("change", configure);
     small.addEventListener("change", configure);
+    phone.addEventListener("change", configure);
     configure();
     if (document.fonts) document.fonts.ready.then(() => { measure(); schedule(); });
     addEventListener("load", () => { measure(); schedule(); });
