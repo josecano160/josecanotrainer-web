@@ -534,6 +534,7 @@ ALT = {
     "jose-cano-archivo-rueda.webp": "Jose Cano empujando una gran rueda de hierro en una foto de archivo",
     "jose-cano-lancome-plato.webp": "Jose Cano en el plató de una entrevista para Lancôme",
     "jose-cano-cope-libro.webp": "Jose Cano en COPE con su libro «Esos malditos 5 kilos»",
+    "estudio-fitroom-maquinas.webp": "Máquina de piernas, taquillas y espejos del estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
 }
 
 
