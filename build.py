@@ -44,6 +44,7 @@ FOOTER_NAV = [
     ("/nutricion/", "Nutrición"),
     ("/bioimpedancia/", "Bioimpedancia"),
     ("/presoterapia/", "Presoterapia"),
+    ("/entrenador-personal-barrio-de-salamanca/", "Barrio de Salamanca"),
     ("/prensa/", "Prensa"),
     ("/libro-esos-malditos-5-kilos/", "Libro"),
     ("/blog/", "Blog"),
