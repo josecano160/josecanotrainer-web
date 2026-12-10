@@ -260,7 +260,7 @@ def base_graph():
         "areaServed": f'{b["neighbourhood"]}, {b["locality"]}',
         "founder": {"@id": person_id()},
         "hasMap": b.get("maps_cid_url", b["maps_url"]),
-        "sameAs": [SITE["social"]["instagram_fitroom"]],
+        "sameAs": [SITE["social"]["instagram_fitroom"], "https://www.wikidata.org/wiki/Q142447854", "https://www.openstreetmap.org/node/14475296456"],
         "makesOffer": [
             {"@type": "Offer", "itemOffered": {"@type": "Service", "name": s}}
             for s in b["services"]
