@@ -76,6 +76,7 @@ FOOTER_NAV_EN = [
     ("/en/nutrition/", "Nutrition"),
     ("/en/body-composition-analysis/", "Body composition"),
     ("/en/pressotherapy/", "Pressotherapy"),
+    ("/en/personal-trainer-salamanca-madrid/", "Barrio de Salamanca"),
     ("/en/press/", "Press"),
     ("/en/book/", "Book"),
     ("/en/contact/", "Contact"),
