@@ -31,3 +31,21 @@ jobs:
           path: public
       - id: deploy
         uses: actions/deploy-pages@v4
+      # Avisa a Bing (y a los buscadores que usan IndexNow) de todas las páginas.
+      # ChatGPT busca sobre todo con Bing, así que esto ayuda a que cite la web nueva.
+      - name: Avisar a Bing (IndexNow)
+        continue-on-error: true
+        run: |
+          sleep 30
+          python3 - <<'PY'
+          import json, re, urllib.request
+          key = "8c85e0051149e62cebcf5fcb3dc29f86"
+          urls = re.findall(r"<loc>([^<]+)</loc>", open("public/sitemap.xml", encoding="utf-8").read())
+          data = json.dumps({"host": "josecanotrainer.com", "key": key,
+                             "keyLocation": f"https://josecanotrainer.com/{key}.txt",
+                             "urlList": urls}).encode()
+          req = urllib.request.Request("https://api.indexnow.org/indexnow", data=data,
+                                       headers={"Content-Type": "application/json; charset=utf-8"})
+          with urllib.request.urlopen(req, timeout=30) as r:
+              print("IndexNow:", r.status, "-", len(urls), "páginas enviadas")
+          PY
