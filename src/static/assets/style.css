@@ -1000,12 +1000,11 @@ dialog.detail .career-signature figure { box-shadow: none; }
 @media (prefers-reduced-motion: reduce) { .svc-panel.svc-open { transition: none; } }
 
 /* etiqueta «Fotografía propia del estudio FITROOM» sobre las fotos del estudio */
-.photo-tag { position: absolute; left: 16px; bottom: 16px; z-index: 4; padding: .38rem .75rem; border-radius: 999px; background: rgba(251, 250, 246, .82); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: var(--ink); font-size: 11px; font-weight: 700; letter-spacing: .06em; line-height: 1.2; pointer-events: none; }
+.photo-tag { position: absolute; top: 12px; right: 12px; left: auto; bottom: auto; z-index: 4; max-width: calc(100% - 24px); padding: .2rem .5rem; border-radius: 999px; background: rgba(32, 39, 37, .32); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); color: rgba(255, 255, 255, .92); font-size: 9.5px; font-weight: 400; letter-spacing: .04em; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; pointer-events: none; }
 .service-main, .article-cover, .studio-full, figure.photo { position: relative; }
-.studio-full .photo-tag { left: auto; right: 24px; bottom: 24px; }
-.photo-tag--hero { left: auto; right: 24px; bottom: 64px; }
-.studio-plane .photo-tag { left: auto; right: 24px; bottom: 24px; }
-@media (max-width: 760px) { .photo-tag--hero { right: auto; left: 16px; bottom: auto; top: 46%; } .photo-tag { font-size: 10px; } }
+.studio-full .photo-tag, .studio-plane .photo-tag { top: 20px; right: 20px; }
+.photo-tag--hero { top: auto; right: 24px; bottom: 60px; }
+@media (max-width: 760px) { .photo-tag { top: 10px; right: 10px; font-size: 9px; } .photo-tag--hero { top: auto; bottom: auto; right: 10px; top: 46%; } .studio-full .photo-tag, .studio-plane .photo-tag { top: 12px; right: 12px; } }
 
 /* menú del móvil: fondo opaco para que se lea bien */
 @media (max-width: 1020px) {
