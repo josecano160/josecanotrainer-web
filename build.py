@@ -537,6 +537,7 @@ ALT = {
     "jose-cano-lancome-plato.webp": "Jose Cano en el plató de una entrevista para Lancôme",
     "jose-cano-cope-libro.webp": "Jose Cano en COPE con su libro «Esos malditos 5 kilos»",
     "estudio-fitroom-maquinas.webp": "Máquina de piernas, taquillas y espejos del estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
+    "estudio-fitroom-discos.webp": "Discos de pesas, gomas elásticas y cartel de culturismo en el estudio FITROOM de Jose Cano, en Madrid",
 }
 
 
