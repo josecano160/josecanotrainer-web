@@ -687,7 +687,7 @@ def blog_pages():
   </div>
 </section>'''
         pages.append({"related": ",".join(a.get("related", [])),
-                      "title": f'{a["title"]} | Jose Cano', "description": a["description"],
+                      "title": f'{a["title"]} | Jose Cano' if len(a["title"]) + 12 <= 60 else a["title"], "description": a["description"],
                       "path": f'/blog/{a["slug"]}/', "breadcrumb": a["title"], "parent": ("/blog/", "Blog"),
                       "schema_type": "WebPage", "priority": "0.5", "body": body, "src": "articulo.html",
                       "article": a})
