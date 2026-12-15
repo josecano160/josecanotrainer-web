@@ -676,9 +676,7 @@ def blog_pages():
             parts.append(f"<{tag}>{t}</{tag}>")
         if in_list:
             parts.append("</ul>")
-        note = ('<p class="note">Este artículo es una opinión de Jose basada en su experiencia y no sustituye '
-                'al consejo de un médico o nutricionista. Consulta con tu médico antes de cambiar tu alimentación.</p>'
-                if a.get("health_note") else "")
+        note = ""  # Jose (15/12/2026): sin avisos de «consulta a tu médico» en los artículos
         body = f'''<section class="article-hero page-hero">
   <div class="wrap">
     <p class="eyebrow"><a href="/blog/">El blog de Jose</a> · {html.escape(a["category"])}</p>
