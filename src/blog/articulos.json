@@ -286,6 +286,10 @@
     "No hace falta pasar horas en un gimnasio. Con dos o tres sesiones a la semana bien planificadas se consiguen cambios reales: más fuerza, menos grasa, mejor postura y más energía. La clave es que cada ejercicio esté elegido para ti y que la intensidad sea la adecuada, algo que solo es posible con alguien que te conoce y te corrige en cada repetición."
    ],
    [
+    "p",
+    "Coincide con lo que recomienda la [Organización Mundial de la Salud](https://iris.who.int/handle/10665/349729): trabajar la fuerza de los grandes grupos musculares al menos dos días a la semana, además de moverte el resto de los días."
+   ],
+   [
     "h2",
     "Horarios que se adaptan a tu agenda"
    ],
@@ -345,7 +349,14 @@
     "p",
     "Estamos en la calle de Lagasca, 5, en pleno Barrio de Salamanca, entre Serrano y Claudio Coello y muy cerca del Retiro. Si quieres saber más sobre mi forma de entrenar, tienes toda la información en la página de [entrenamiento personal](/entrenamiento-personal/)."
    ]
-  ]
+  ],
+  "sources": [
+   [
+    "Organización Mundial de la Salud (2020): Directrices de la OMS sobre actividad física y comportamientos sedentarios",
+    "https://iris.who.int/handle/10665/349729"
+   ]
+  ],
+  "updated": "2026-12-15"
  },
  {
   "slug": "ventajas-del-fitness-en-madrid",
@@ -466,6 +477,10 @@
     "Caminar o correr rodeado de árboles, con luz natural, es una forma estupenda de sumar actividad y despejar la cabeza después de un día de trabajo. Además, cuando algo te gusta, es más fácil ser constante, y la constancia es lo que de verdad da resultados."
    ],
    [
+    "p",
+    "La [Organización Mundial de la Salud](https://iris.who.int/handle/10665/349729) recomienda a los adultos entre 150 y 300 minutos a la semana de actividad física moderada, como caminar a buen ritmo, y trabajar la fuerza al menos dos días a la semana. El Retiro te pone fácil lo primero; lo segundo lo hacemos en el estudio."
+   ],
+   [
     "h2",
     "Qué puedes hacer en el Retiro"
    ],
@@ -535,7 +550,13 @@
    "/nutricion/",
    "/bioimpedancia/"
   ],
-  "updated": "2026-12-04"
+  "updated": "2026-12-15",
+  "sources": [
+   [
+    "Organización Mundial de la Salud (2020): Directrices de la OMS sobre actividad física y comportamientos sedentarios",
+    "https://iris.who.int/handle/10665/349729"
+   ]
+  ]
  },
  {
   "slug": "fitness-en-el-barrio-de-salamanca",
@@ -607,6 +628,10 @@
     "Movilidad: para moverte mejor y prevenir molestias, sobre todo si pasas muchas horas sentado."
    ],
    [
+    "p",
+    "La fuerza es lo que más recomiendo, y no es una manía de culturista: como explican los [Institutos Nacionales de la Salud de Estados Unidos](https://salud.nih.gov/recursos-de-salud/nih-noticias-de-salud/desacelerando-la-sarcopenia), a partir de los 30 años el cuerpo empieza a perder masa muscular de forma natural, y el entrenamiento de resistencia es la mejor forma de frenarlo."
+   ],
+   [
     "h2",
     "Cómo llegar"
    ],
@@ -624,7 +649,13 @@
    "/presoterapia/",
    "/contacto/"
   ],
-  "updated": "2026-12-04"
+  "updated": "2026-12-15",
+  "sources": [
+   [
+    "NIH Noticias de Salud (2025): Desacelerando la sarcopenia",
+    "https://salud.nih.gov/recursos-de-salud/nih-noticias-de-salud/desacelerando-la-sarcopenia"
+   ]
+  ]
  },
  {
   "slug": "ventajas-de-entrenar-en-el-centro-de-madrid",
@@ -886,6 +917,10 @@
     "Pide ayuda: un [plan de entrenamiento](/entrenamiento-personal/) y unas [pautas de alimentación](/nutricion/) hechos para ti te ahorran tiempo y frustraciones."
    ],
    [
+    "p",
+    "No es solo mi experiencia. La [Organización Mundial de la Salud](https://iris.who.int/handle/10665/349729) recomienda a los adultos trabajar la fuerza de los grandes grupos musculares al menos dos días a la semana, y desde [Harvard](https://www.health.harvard.edu/staying-healthy/trying-to-lose-weight-be-careful-not-to-lose-muscle) recuerdan que, cuando adelgazas, parte de lo que pierdes es músculo: por eso aconsejan combinar la pérdida de peso con entrenamiento de fuerza, proteína suficiente y un ritmo sin prisas."
+   ],
+   [
     "h2",
     "La importancia del trabajo duro"
    ],
@@ -911,7 +946,17 @@
    "/entrenamiento-personal/",
    "/libro-esos-malditos-5-kilos/"
   ],
-  "updated": "2026-12-04"
+  "updated": "2026-12-15",
+  "sources": [
+   [
+    "Organización Mundial de la Salud (2020): Directrices de la OMS sobre actividad física y comportamientos sedentarios",
+    "https://iris.who.int/handle/10665/349729"
+   ],
+   [
+    "Harvard Health Publishing: Trying to lose weight? Be careful not to lose muscle (en inglés)",
+    "https://www.health.harvard.edu/staying-healthy/trying-to-lose-weight-be-careful-not-to-lose-muscle"
+   ]
+  ]
  },
  {
   "slug": "por-que-las-dietas-hiperproteicas-no-funcionan",
@@ -945,6 +990,10 @@
    [
     "p",
     "Sin suficiente energía para entrenar bien, es muy fácil perder masa muscular. Y perder músculo es justo lo contrario de lo que buscas: el cuerpo pierde tono, aparece la flacidez y el metabolismo se vuelve más lento."
+   ],
+   [
+    "p",
+    "No lo digo solo yo. Un artículo de la Facultad de Medicina de [Harvard](https://www.health.harvard.edu/staying-healthy/trying-to-lose-weight-be-careful-not-to-lose-muscle) advierte de que, cuando se adelgaza muy deprisa con dietas muy bajas en hidratos o en calorías, se puede perder más músculo y más rápido. Su consejo coincide con el mío: entrenar fuerza, comer proteína suficiente y perder peso sin prisas."
    ],
    [
     "h2",
@@ -992,7 +1041,13 @@
    "/bioimpedancia/",
    "/blog/por-que-no-funcionan-las-dietas-milagro/"
   ],
-  "updated": "2026-12-04"
+  "updated": "2026-12-15",
+  "sources": [
+   [
+    "Harvard Health Publishing: Trying to lose weight? Be careful not to lose muscle (en inglés)",
+    "https://www.health.harvard.edu/staying-healthy/trying-to-lose-weight-be-careful-not-to-lose-muscle"
+   ]
+  ]
  },
  {
   "slug": "por-que-no-funcionan-las-dietas-milagro",
@@ -1034,6 +1089,10 @@
    [
     "p",
     "Muchas de estas dietas están pensadas más para vender que para ayudarte. Las que más dinero mueven son a menudo las más extremas, como las [dietas hiperproteicas](/blog/por-que-las-dietas-hiperproteicas-no-funcionan/) o las muy bajas en calorías."
+   ],
+   [
+    "p",
+    "Es lo que explican también desde [Harvard](https://www.health.harvard.edu/staying-healthy/trying-to-lose-weight-be-careful-not-to-lose-muscle): cuando pierdes peso, una parte es músculo, y con las dietas más extremas esa pérdida puede ser mayor y más rápida."
    ],
    [
     "h2",
@@ -1085,6 +1144,12 @@
    "/entrenamiento-personal/",
    "/libro-esos-malditos-5-kilos/"
   ],
-  "updated": "2026-12-04"
+  "updated": "2026-12-15",
+  "sources": [
+   [
+    "Harvard Health Publishing: Trying to lose weight? Be careful not to lose muscle (en inglés)",
+    "https://www.health.harvard.edu/staying-healthy/trying-to-lose-weight-be-careful-not-to-lose-muscle"
+   ]
+  ]
  }
 ]
