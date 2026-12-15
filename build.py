@@ -361,6 +361,7 @@ def page_schema(page):
             "publisher": {"@id": business_id()},
             "mainEntityOfPage": {"@id": url + "#pagina"},
             "inLanguage": "es",
+            **({"citation": [u for _, u in a["sources"]]} if a.get("sources") else {}),
         })
     if page.get("schema") == "book":
         graph.append(book_node())
@@ -614,8 +615,21 @@ def related_block(page):
 
 
 def inline_links(text):
-    """[texto](/ruta/) dentro de los artículos del blog → enlace interno."""
-    return re.sub(r"\[([^\]]+)\]\((/[^)\s]*)\)", r'<a href="\2">\1</a>', text)
+    """[texto](/ruta/) dentro de los artículos del blog → enlace interno;
+    [texto](https://…) → enlace a una fuente externa (se abre en otra pestaña)."""
+    text = re.sub(r"\[([^\]]+)\]\((/[^)\s]*)\)", r'<a href="\2">\1</a>', text)
+    return re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)",
+                  r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
+
+
+def sources_block(a):
+    """Lista «Fuentes» al final del artículo (campo sources: [[texto, url], …])."""
+    src = a.get("sources") or []
+    if not src:
+        return ""
+    items = "".join(f'<li><a href="{html.escape(u)}" target="_blank" rel="noopener">{html.escape(t)}</a></li>'
+                    for t, u in src)
+    return f'<div class="sources"><p class="eyebrow">Fuentes</p><ul>{items}</ul></div>'
 
 
 PAGE_INDEX = {}
@@ -677,6 +691,7 @@ def blog_pages():
     <figure class="article-cover"><img src="/img/fotos/{a["image"]}" alt="{alt_for(a["image"])}">{'<span class="photo-tag">Fotografía propia del estudio FITROOM</span>' if a["image"].startswith("estudio-fitroom") else ""}</figure>
     <article class="article-body">
       {"".join(parts)}
+      {sources_block(a)}
       {note}
       <div class="article-cta">
         <h2>¿Entrenamos juntos?</h2>
