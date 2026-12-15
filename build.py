@@ -65,6 +65,7 @@ NAV_EN = [
     ("/en/#estudio", "FITROOM"),
     ("/en/personal-training/", "Services"),
     ("/en/press/", "Press"),
+    ("/blog/", "Blog (ES)"),
     ("/en/contact/", "Contact"),
 ]
 FOOTER_NAV_EN = [
@@ -79,6 +80,7 @@ FOOTER_NAV_EN = [
     ("/en/personal-trainer-salamanca-madrid/", "Barrio de Salamanca"),
     ("/en/press/", "Press"),
     ("/en/book/", "Book"),
+    ("/blog/", "Blog (in Spanish)"),
     ("/en/contact/", "Contact"),
 ]
 LEGAL_EN = [
@@ -384,12 +386,17 @@ def lang_switch(current, lang):
             f'<a href="{en_href}" hreflang="en" lang="en"{cur if lang == "en" else ""}>EN</a></div>')
 
 
+def es_hint(href, lang):
+    """En la versión inglesa, marca los enlaces al blog (solo en español)."""
+    return ' hreflang="es"' if lang == "en" and href.startswith("/blog/") else ""
+
+
 def header(current, lang="es", nav_current=None):
     t = T[lang]
     cur = ' aria-current="page"'
     nav_current = nav_current or current
     links = "".join(
-        f'<li><a href="{href}"{cur if href == nav_current else ""}>{label}</a></li>'
+        f'<li><a href="{href}"{cur if href == nav_current else ""}{es_hint(href, lang)}>{label}</a></li>'
         for href, label in (NAV_EN if lang == "en" else NAV))
     wa = SITE["business"]["whatsapp"]
     home = "/en/" if lang == "en" else "/"
@@ -412,7 +419,7 @@ def header(current, lang="es", nav_current=None):
 
 def footer(lang="es"):
     b, s, t = SITE["business"], SITE["social"], T[lang]
-    nav = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in (FOOTER_NAV_EN if lang == "en" else FOOTER_NAV))
+    nav = "".join(f'<li><a href="{h}"{es_hint(h, lang)}>{l}</a></li>' for h, l in (FOOTER_NAV_EN if lang == "en" else FOOTER_NAV))
     legal = "".join(f'<li><a href="{h}">{l}</a></li>' for h, l in (LEGAL_EN if lang == "en" else LEGAL))
     year = dt.date.today().year
     return f'''<footer class="site-footer">
