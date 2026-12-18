@@ -547,6 +547,7 @@ ALT = {
     "estudio-fitroom-maquinas.webp": "Máquina de piernas, taquillas y espejos del estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
     "jose-cano-culturista-bn-locomotora.webp": "Jose Cano, Campeón del Mundo de culturismo, posando junto a una locomotora antigua",
     "estudio-fitroom-discos.webp": "Discos de pesas, gomas elásticas y cartel de culturismo en el estudio FITROOM de Jose Cano, en Madrid",
+    "estudio-fitroom-bicicleta.webp": "Bicicleta estática, banco y mancuernas junto al balcón del estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
 }
 
 
@@ -622,8 +623,10 @@ def related_block(page):
 
 
 def inline_links(text):
-    """[texto](/ruta/) dentro de los artículos del blog → enlace interno;
+    """*texto* → cursiva (solo títulos cortos, p. ej. *Agenda en forma*);
+    [texto](/ruta/) dentro de los artículos del blog → enlace interno;
     [texto](https://…) → enlace a una fuente externa (se abre en otra pestaña)."""
+    text = re.sub(r"\*([^*\n]+)\*", r"<em>\1</em>", text)  # *título* → cursiva corta
     text = re.sub(r"\[([^\]]+)\]\((/[^)\s]*)\)", r'<a href="\2">\1</a>', text)
     return re.sub(r"\[([^\]]+)\]\((https://[^)\s]+)\)",
                   r'<a href="\2" target="_blank" rel="noopener">\1</a>', text)
