@@ -548,6 +548,7 @@ ALT = {
     "jose-cano-culturista-bn-locomotora.webp": "Jose Cano, Campeón del Mundo de culturismo, posando junto a una locomotora antigua",
     "estudio-fitroom-discos.webp": "Discos de pesas, gomas elásticas y cartel de culturismo en el estudio FITROOM de Jose Cano, en Madrid",
     "estudio-fitroom-navidad.webp": "Árbol de Navidad nevado bajo el letrero FITROOM en la entrada del estudio de entrenamiento personal de Jose Cano, en el Barrio de Salamanca",
+    "estudio-fitroom-bancos.webp": "Bancos de musculación, mueble de mancuernas y pesas rusas sobre la chimenea en el estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
     "estudio-fitroom-bicicleta.webp": "Bicicleta estática, banco y mancuernas junto al balcón del estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
 }
 
