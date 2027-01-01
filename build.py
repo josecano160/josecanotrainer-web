@@ -526,6 +526,7 @@ def render(page):
 
 # Texto alternativo de cada foto (para Google y para quien usa lector de pantalla)
 ALT = {
+    "jose-cano-entrenamiento-gimnasio.webp": "Jose Cano, entrenador personal y Campeón del Mundo de culturismo, entrenando con los brazos cruzados en el gimnasio",
     "estudio-fitroom-panoramica.webp": "Sala de entrenamiento de FITROOM by Jose Cano, en la calle Lagasca del Barrio de Salamanca",
     "estudio-fitroom-ventanal.webp": "Ventanales y zona de entrenamiento del estudio FITROOM en Madrid",
     "estudio-fitroom-pesas.webp": "Mancuernas y material de fuerza en el estudio de entrenamiento personal FITROOM",
@@ -571,6 +572,9 @@ FOCUS = {
     "jose-cano-cope-libro.webp": "50% 25%",
     "jose-cano-culturista-bn-locomotora.webp": "50% 20%",
     "estudio-fitroom-navidad.webp": "50% 17%",
+    "jose-cano-entrenamiento-gimnasio.webp": "50% 0%",
+    "jose-cano-libro.webp": "50% 20%",
+    "jose-cano-retrato.webp": "50% 30%",
 }
 
 
