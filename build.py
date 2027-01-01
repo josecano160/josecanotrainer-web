@@ -551,6 +551,7 @@ ALT = {
     "jose-cano-explicando-ejercicio-fitroom.webp": "Jose Cano explicando un ejercicio junto a una máquina de su estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
     "estudio-fitroom-bancos.webp": "Bancos de musculación, mueble de mancuernas y pesas rusas sobre la chimenea en el estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
     "estudio-fitroom-bicicleta.webp": "Bicicleta estática, banco y mancuernas junto al balcón del estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
+    "estudio-fitroom-trx.webp": "Máquina de poleas con cintas de suspensión, agarres, bosu y columna de pesas en el estudio de entrenamiento personal FITROOM, en el Barrio de Salamanca",
 }
 
 
